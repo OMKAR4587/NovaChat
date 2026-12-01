@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import {
   ArrowUp,
-  Sparkles,
+  Bot,
   Code2,
   Lightbulb,
   MessageSquare,
@@ -159,7 +159,7 @@ function WelcomeScreen({ suggestions, onSuggestion }) {
       <div className="w-full max-w-4xl">
         <div className="mx-auto max-w-2xl text-center">
           <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-lg shadow-zinc-900/10">
-            <Sparkles size={24} strokeWidth={1.8} />
+            <Bot size={30} strokeWidth={1.8} />
           </div>
 
           <p className="mb-2 text-sm font-medium text-zinc-400">
@@ -185,19 +185,20 @@ function WelcomeScreen({ suggestions, onSuggestion }) {
                 key={item.title}
                 type="button"
                 onClick={() => onSuggestion(item.prompt)}
-                className="group rounded-2xl border border-zinc-200 bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md active:scale-[0.99]"
+                className="group flex gap-3 rounded-2xl border border-zinc-200 bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md active:scale-[0.99]"
               >
                 <div className="mb-5 flex size-9 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 transition-colors group-hover:bg-zinc-900 group-hover:text-white">
                   <Icon size={17} />
                 </div>
-
-                <h3 className="text-sm font-semibold text-zinc-900">
+                <div>
+                   <h3 className="text-sm font-semibold text-zinc-900">
                   {item.title}
                 </h3>
 
                 <p className="mt-1 text-xs leading-5 text-zinc-500">
                   {item.description}
                 </p>
+                </div>
               </button>
             );
           })}
@@ -221,7 +222,7 @@ function ChatMessages({ messages, isLoading, bottomRef }) {
       {isLoading && (
         <div className="flex gap-3 py-5">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
-            <Sparkles size={14} />
+            <Bot size={20} />
           </div>
 
           <div className="flex items-center gap-1 pt-2">

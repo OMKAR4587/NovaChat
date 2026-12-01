@@ -1,11 +1,11 @@
-import { Sparkles } from "lucide-react";
+import { Bot } from "lucide-react";
 import SuggestedPrompts from "./SuggestedPrompts";
 
 function WelcomeScreen({ onPromptSelect }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4">
       <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-zinc-900 text-white">
-        <Sparkles size={22} />
+        <Bot size={24} />
       </div>
 
       <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">

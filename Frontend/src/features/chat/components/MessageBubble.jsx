@@ -1,6 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Sparkles } from "lucide-react";
+import { Bot } from "lucide-react";
 
 function MessageBubble({ message }) {
   const isUser = message.role === "user";
@@ -20,7 +20,7 @@ function MessageBubble({ message }) {
       <div className="flex gap-4">
         {/* AI Avatar */}
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
-          <Sparkles size={15} />
+          <Bot size={24} />
         </div>
 
         {/* AI Message */}

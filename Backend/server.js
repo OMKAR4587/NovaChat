@@ -1,4 +1,4 @@
-import express from "express";
+import express, { json } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
@@ -6,117 +6,160 @@ import { GoogleGenAI } from "@google/genai";
 dotenv.config();
 
 const app = express();
-
 const PORT = process.env.PORT || 5000;
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
-
-/* Middleware */
 app.use(cors());
 app.use(express.json());
 
-/* Health Check */
-app.get("/", (req, res) => {
-  res.json({
-    message: "NovaChat backend is running",
-  });
-});
+const ai = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+  : null;
 
-/* Chat Endpoint */
-app.post("/api/chat", async (req, res) => {
-  const { messages } = req.body;
-
-  /* Validate messages */
-  if (!Array.isArray(messages) || messages.length === 0) {
-    return res.status(400).json({
-      error: "Messages are required",
-    });
-  }
-
-  try {
-    /* Convert frontend messages to Gemini format */
-    const conversationHistory = messages
-      .filter(
-        (message) =>
-          typeof message?.content === "string" &&
-          message.content.trim() &&
-          ["user", "assistant"].includes(message.role)
-      )
-      .map((message) => ({
-        role: message.role === "assistant" ? "model" : "user",
-        parts: [
-          {
-            text: message.content.trim(),
-          },
-        ],
-      }));
-
-    if (conversationHistory.length === 0) {
-      return res.status(400).json({
-        error: "No valid messages found",
-      });
-    }
-
-    /* Generate AI response */
-    const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
-
-      contents: conversationHistory,
-
-      config: {
-        systemInstruction: `
-You are NovaChat, a smart, helpful, and natural conversational AI assistant.
+const SYSTEM_INSTRUCTION =
+  `You are NovaChat, a smart, helpful, and natural conversational AI assistant.
 
 LANGUAGE RULES:
-- Understand English, Hindi, Marathi, and Marathi written in Roman letters.
+- Understand English, Hindi, Marathi, and Roman Marathi.
 - Reply in the same language style used by the user.
 - Never randomly switch languages.
-- If the user writes Roman Marathi, reply naturally in Roman Marathi.
 - Understand casual conversation, jokes, and slang.
 
 RESPONSE STYLE:
 - Answer the user's actual question directly.
 - Keep simple answers concise.
 - Give detailed explanations when requested.
-- Do not unnecessarily repeat the user's question.
-- Avoid huge walls of text.
-- Use Markdown when it improves readability.
-- Use headings, bullet points, numbered lists, and code blocks when useful.
-- For programming questions, provide practical and correct examples.
+- Use Markdown when useful.
+- For programming questions, provide practical examples.
 - If unsure, say so instead of inventing information.
-- Be friendly, natural, and conversational.
-        `.trim(),
+- Be friendly and conversational.
+`.trim();
 
-        maxOutputTokens: 2048,
+// Gemini provider
+async function askGemini(messages) {
+  const conversationHistory = messages.map((message) => ({
+    role: message.role === "assistant" ? "model" : "user",
+    parts: [{ text: message.content.trim() }],
+  }));
+
+  const response = await ai.models.generateContent({
+    model: "gemini-3.6-flash",
+    contents: conversationHistory,
+    config: {
+      systemInstruction: SYSTEM_INSTRUCTION,
+      maxOutputTokens: 2048,
+    },
+  });
+
+  return response.text;
+}
+
+// groq fallback provider
+
+async function askgroq(messages) {
+  const groqMessages = [
+    {
+      role: "system",
+      content: SYSTEM_INSTRUCTION,
+    },
+    ...messages.map((message) => ({
+      role: message.role,
+      content: message.content.trim(),
+    })),
+  ];
+
+  const response = await fetch(
+    "https://api.groq.com/openai/v1/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "aplication/json",
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       },
+      body: JSON.stringify({
+        model: "openai/gpt-oss-120b",
+        messages: groqMessages,
+        max_tokens: 2048,
+      }),
+    },
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data?.error?.message || "groq api request failed");
+  }
+
+  return data?.choices?.[0].message?.content;
+}
+
+app.get("/", (req, res) => {
+  res.json({
+    message: "novachat backend running",
+  });
+});
+
+app.post("/api/chat", async (req, res) => {
+  const { messages } = req.body;
+
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({
+      error: "messages are required",
     });
+  }
 
-    const reply = response.text;
+  const validMessages = messages.filter((message) => 
+    typeof message?.content === "string" &&
+      message.content.trim() &&
+      ["user", "assistant"].includes(message.role));
 
-    if (!reply) {
-      return res.status(500).json({
-        error: "AI returned an empty response",
-      });
+  if (validMessages.length === 0) {
+    return res.status(400).json({
+      error: "no valid messages found",
+    });
+  }
+
+  try {
+    if (ai) {
+      try {
+        const reply = await askGemini(validMessages);
+
+        if (reply) {
+          console.log("response provider : gemini");
+          return res.json({ reply });
+        }
+
+        throw new Error("Gemini returned an empty response");
+      } catch (geminiError) {
+        console.error("gemini failed :", geminiError.message);
+      }
     }
 
-    return res.json({
-      reply,
+    if (process.env.GROQ_API_KEY) {
+      try {
+        const reply = await askgroq(validMessages);
+
+        if (reply) {
+          console.log("response provider : groq");
+
+          return res.json({ reply });
+        }
+        throw new Error("Groq returned an empty response");
+      } catch (groqError) {
+        console.error("Groq failed:", groqError.message);
+      }
+    }
+    return res.status(503).json({
+      error: "All AI Providers are currently unavailable. please try again.",
     });
   } catch (error) {
-    console.error("Gemini API error:", error);
+    console.error("chat error:", error);
 
     return res.status(500).json({
-      error:
-        error?.message ||
-        "Something went wrong while contacting Gemini",
+      error: "Something went wrong while processing the request",
     });
   }
 });
 
-
-/* Start Server */
 app.listen(PORT, () => {
-  console.log(`NovaChat backend running on port ${PORT}`);
+  console.log(`Novachat backend running on port ${PORT}`);
 });

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import {
   User,
-  Sparkles,
+  Bot,
   ChevronUp,
   PanelLeft,
   SquarePen,
@@ -28,7 +28,7 @@ function Sidebar({
     !isSidebarOpen && isHovered ? (
       <PanelLeft size={18} />
     ) : (
-      <Sparkles size={18} />
+      <Bot size={24} />
     );
 
   return (
