@@ -13,14 +13,12 @@ function App() {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
 
-  const activeChat =
-    chats.find((chat) => chat.id === activeChatId) || null;
+  const activeChat = chats.find((chat) => chat.id === activeChatId) || null;
 
   // Load chats from localStorage
   useEffect(() => {
     const savedChats = localStorage.getItem("novachat-chats");
-    const savedActiveChatId =
-      localStorage.getItem("novachat-active-chat");
+    const savedActiveChatId = localStorage.getItem("novachat-active-chat");
 
     if (savedChats) {
       try {
@@ -43,10 +41,7 @@ function App() {
       return;
     }
 
-    localStorage.setItem(
-      "novachat-chats",
-      JSON.stringify(chats),
-    );
+    localStorage.setItem("novachat-chats", JSON.stringify(chats));
   }, [chats, isHydrated]);
 
   // Save active chat to localStorage
@@ -56,10 +51,7 @@ function App() {
     }
 
     if (activeChatId) {
-      localStorage.setItem(
-        "novachat-active-chat",
-        activeChatId,
-      );
+      localStorage.setItem("novachat-active-chat", activeChatId);
     } else {
       localStorage.removeItem("novachat-active-chat");
     }
@@ -78,6 +70,24 @@ function App() {
       messages: [],
       createdAt: Date.now(),
       updatedAt: Date.now(),
+    };
+
+    const handleRenameChat = (chatId, newTitle) => {
+      const trimmedTitle = newTitle.trim();
+
+      if (!trimmedTitle) return;
+
+      setChats((prev) => {
+        prev.map((chat) => {
+          return chat.id === chatId
+            ? {
+                ...chat,
+                title: trimmedTitle,
+                updatedAt: Date.now(),
+              }
+            : chat;
+        });
+      });
     };
 
     setChats((prev) => [newChat, ...prev]);
@@ -100,9 +110,7 @@ function App() {
 
   // Delete single chat
   const handleDeleteChat = (chatId) => {
-    setChats((prev) =>
-      prev.filter((chat) => chat.id !== chatId),
-    );
+    setChats((prev) => prev.filter((chat) => chat.id !== chatId));
 
     if (activeChatId === chatId) {
       setActiveChatId(null);

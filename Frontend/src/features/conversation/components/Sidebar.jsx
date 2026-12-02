@@ -23,7 +23,7 @@ function Sidebar({
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
-  const deleteIcon = !isSidebarOpen && isHovered ? <Trash size={18} /> : "";
+  // const deleteIcon = !isSidebarOpen && isHovered ? <Trash size={18} /> : "";
   const icon =
     !isSidebarOpen && isHovered ? (
       <PanelLeft size={18} />
@@ -192,7 +192,7 @@ function Sidebar({
 
                      <div className="relative shrink-0">
                       <button type="button" onClick={()=>setOpenMenuId((prev)=>prev===chat.id?null:chat.id)}
-                      aria-label="chat action"
+                      aria-label={`Actions for ${chat.title}`}
                        className="flex size-7 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-700 ">
                         <Ellipsis size={18}/>
                       </button>
