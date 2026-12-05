@@ -8,14 +8,15 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isDeleteAllChat, setIsDeleteAllChat] = useState(false);
   const [chatToDelete, setChatToDelete] = useState(null);
-
+  const [chatToRename, setChatToRename] = useState(null);
   const [isHydrated, setIsHydrated] = useState(false);
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
 
+  // Get the currently active chat
   const activeChat = chats.find((chat) => chat.id === activeChatId) || null;
 
-  // Load chats from localStorage
+  // Load chats and active chat ID from localStorage
   useEffect(() => {
     const savedChats = localStorage.getItem("novachat-chats");
     const savedActiveChatId = localStorage.getItem("novachat-active-chat");
@@ -37,18 +38,14 @@ function App() {
 
   // Save chats to localStorage
   useEffect(() => {
-    if (!isHydrated) {
-      return;
-    }
+    if (!isHydrated) return;
 
     localStorage.setItem("novachat-chats", JSON.stringify(chats));
   }, [chats, isHydrated]);
 
-  // Save active chat to localStorage
+  // Save the active chat ID to localStorage
   useEffect(() => {
-    if (!isHydrated) {
-      return;
-    }
+    if (!isHydrated) return;
 
     if (activeChatId) {
       localStorage.setItem("novachat-active-chat", activeChatId);
@@ -57,12 +54,12 @@ function App() {
     }
   }, [activeChatId, isHydrated]);
 
-  // Sidebar toggle
+  // Toggle the sidebar
   const handleToggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
 
-  // Create new chat
+  // Create a new chat
   const handleNewChat = () => {
     const newChat = {
       id: crypto.randomUUID(),
@@ -72,33 +69,34 @@ function App() {
       updatedAt: Date.now(),
     };
 
-    const handleRenameChat = (chatId, newTitle) => {
-      const trimmedTitle = newTitle.trim();
-
-      if (!trimmedTitle) return;
-
-      setChats((prev) => {
-        prev.map((chat) => {
-          return chat.id === chatId
-            ? {
-                ...chat,
-                title: trimmedTitle,
-                updatedAt: Date.now(),
-              }
-            : chat;
-        });
-      });
-    };
-
     setChats((prev) => [newChat, ...prev]);
     setActiveChatId(newChat.id);
 
-    // Close sidebar on mobile
+    // Close the sidebar on mobile
     if (window.innerWidth < 768) {
       setIsSidebarOpen(false);
     }
 
     return newChat;
+  };
+
+  // Rename an existing chat
+  const handleRenameChat = (chatId, newTitle) => {
+    const trimmedTitle = newTitle.trim();
+
+    if (!trimmedTitle) return;
+
+    setChats((prev) =>
+      prev.map((chat) =>
+        chat.id === chatId
+          ? {
+              ...chat,
+              title: trimmedTitle,
+              updatedAt: Date.now(),
+            }
+          : chat,
+      ),
+    );
   };
 
   // Delete all chats
@@ -108,7 +106,7 @@ function App() {
     setIsDeleteAllChat(false);
   };
 
-  // Delete single chat
+  // Delete a single chat
   const handleDeleteChat = (chatId) => {
     setChats((prev) => prev.filter((chat) => chat.id !== chatId));
 
@@ -117,16 +115,16 @@ function App() {
     }
   };
 
-  // Open single chat delete modal
+  // Open the delete confirmation modal for a chat
   const handleSetChatToDelete = (chatId) => {
     setChatToDelete(chatId);
   };
 
-  // Select chat
+  // Select an existing chat
   const handleSelectChat = (chatId) => {
     setActiveChatId(chatId);
 
-    // Close sidebar on mobile
+    // Close the sidebar on mobile
     if (window.innerWidth < 768) {
       setIsSidebarOpen(false);
     }
@@ -134,7 +132,7 @@ function App() {
 
   return (
     <div className="relative flex h-dvh w-full overflow-hidden bg-[#fafafa]">
-      {/* Mobile Overlay */}
+      {/* Mobile overlay */}
       {isSidebarOpen && (
         <button
           type="button"
@@ -148,8 +146,7 @@ function App() {
       <aside
         className={`
           fixed inset-y-0 left-0 z-50
-          border-r border-zinc-200
-          bg-white
+          border-r border-zinc-200 bg-white
           transition-all duration-300 ease-in-out
           md:relative md:z-auto
           ${
@@ -169,10 +166,11 @@ function App() {
           chats={chats}
           activeChatId={activeChatId}
           onSelectChat={handleSelectChat}
+          onRenameChat={handleRenameChat}
         />
       </aside>
 
-      {/* Main Chat */}
+      {/* Main chat area */}
       <ChatScreen
         activeChat={activeChat}
         setChats={setChats}
@@ -181,7 +179,7 @@ function App() {
         isSidebarOpen={isSidebarOpen}
       />
 
-      {/* Delete Modal */}
+      {/* Delete confirmation modal */}
       {(isDeleteAllChat || chatToDelete) && (
         <Modal
           chats={chats}
