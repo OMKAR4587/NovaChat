@@ -1,78 +1,37 @@
-import { useEffect, useState } from "react";
-
+import { useState } from "react"
 import Sidebar from "./features/conversation/components/Sidebar";
 import ChatScreen from "./features/chat/components/ChatScreen";
 import Modal from "./components/ui/Modal";
 
+import { useConversationContext } from "./context/ConversationContext";
+
 function App() {
+  const {
+    chats,
+    setChats,
+    activeChat,
+    activeChatId,
+    createChat,
+    deleteAllChats,
+    deleteChat,
+    selectChat,
+    renameChat,
+  } = useConversationContext();
+
+  // UI states
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isDeleteAllChat, setIsDeleteAllChat] = useState(false);
   const [chatToDelete, setChatToDelete] = useState(null);
-  const [chatToRename, setChatToRename] = useState(null);
-  const [isHydrated, setIsHydrated] = useState(false);
-  const [chats, setChats] = useState([]);
-  const [activeChatId, setActiveChatId] = useState(null);
 
-  // Get the currently active chat
-  const activeChat = chats.find((chat) => chat.id === activeChatId) || null;
-
-  // Load chats and active chat ID from localStorage
-  useEffect(() => {
-    const savedChats = localStorage.getItem("novachat-chats");
-    const savedActiveChatId = localStorage.getItem("novachat-active-chat");
-
-    if (savedChats) {
-      try {
-        setChats(JSON.parse(savedChats));
-      } catch (error) {
-        console.error("Failed to load chats:", error);
-      }
-    }
-
-    if (savedActiveChatId) {
-      setActiveChatId(savedActiveChatId);
-    }
-
-    setIsHydrated(true);
-  }, []);
-
-  // Save chats to localStorage
-  useEffect(() => {
-    if (!isHydrated) return;
-
-    localStorage.setItem("novachat-chats", JSON.stringify(chats));
-  }, [chats, isHydrated]);
-
-  // Save the active chat ID to localStorage
-  useEffect(() => {
-    if (!isHydrated) return;
-
-    if (activeChatId) {
-      localStorage.setItem("novachat-active-chat", activeChatId);
-    } else {
-      localStorage.removeItem("novachat-active-chat");
-    }
-  }, [activeChatId, isHydrated]);
-
-  // Toggle the sidebar
+  // Toggle sidebar
   const handleToggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
 
-  // Create a new chat
+  // Create new chat
   const handleNewChat = () => {
-    const newChat = {
-      id: crypto.randomUUID(),
-      title: "New Chat",
-      messages: [],
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
+    const newChat = createChat();
 
-    setChats((prev) => [newChat, ...prev]);
-    setActiveChatId(newChat.id);
-
-    // Close the sidebar on mobile
     if (window.innerWidth < 768) {
       setIsSidebarOpen(false);
     }
@@ -80,54 +39,34 @@ function App() {
     return newChat;
   };
 
-  // Rename an existing chat
-  const handleRenameChat = (chatId, newTitle) => {
-    const trimmedTitle = newTitle.trim();
-
-    if (!trimmedTitle) return;
-
-    setChats((prev) =>
-      prev.map((chat) =>
-        chat.id === chatId
-          ? {
-              ...chat,
-              title: trimmedTitle,
-              updatedAt: Date.now(),
-            }
-          : chat,
-      ),
-    );
-  };
-
   // Delete all chats
   const handleDeleteAll = () => {
-    setChats([]);
-    setActiveChatId(null);
+    deleteAllChats();
     setIsDeleteAllChat(false);
   };
 
-  // Delete a single chat
-  const handleDeleteChat = (chatId) => {
-    setChats((prev) => prev.filter((chat) => chat.id !== chatId));
-
-    if (activeChatId === chatId) {
-      setActiveChatId(null);
-    }
-  };
-
-  // Open the delete confirmation modal for a chat
+  // Open delete confirmation modal
   const handleSetChatToDelete = (chatId) => {
     setChatToDelete(chatId);
   };
 
-  // Select an existing chat
-  const handleSelectChat = (chatId) => {
-    setActiveChatId(chatId);
+  // Delete single chat
+  const handleDeleteChat = (chatId) => {
+    deleteChat(chatId);
+  };
 
-    // Close the sidebar on mobile
+  // Select chat
+  const handleSelectChat = (chatId) => {
+    selectChat(chatId);
+
     if (window.innerWidth < 768) {
       setIsSidebarOpen(false);
     }
+  };
+
+  // Rename chat
+  const handleRenameChat = (chatId, newTitle) => {
+    renameChat(chatId, newTitle);
   };
 
   return (

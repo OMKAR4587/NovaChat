@@ -84,6 +84,25 @@ const useConversation = () => {
     }
   };
 
+  // Rename Chat
+  const renameChat=(chatId,newTitle)=>{
+    const trimmedTitle = newTitle.trim();
+
+    if(!trimmedTitle) return;
+
+    setChats((prev)=>{
+      prev.map((chat)=>{
+        chat.id === chatId?
+        {
+          ...chat,
+          title:trimmedTitle,
+          updateAt:Date.now()
+        } :
+        chat
+      })
+    })
+  }
+
   return {
     chats,
     setChats,
@@ -93,6 +112,7 @@ const useConversation = () => {
     deleteAllChats,
     deleteSingleChat,
     selectChat,
+    renameChat
   };
 };
 export default useConversation;
