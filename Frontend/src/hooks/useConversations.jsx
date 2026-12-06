@@ -1,0 +1,80 @@
+import { useState, useEffect } from "react";
+
+const useConversation = () => {
+  const [isHydrated, setIsHydrated] = useState(true);
+  const [chats, setChats] = useState([]);
+  const [activeChatId, setActiveChatId] = useState(null);
+
+  chats.find((chat) => chat.id === activeChatId) || null;
+
+  // Load chat from local storage
+
+  useEffect(() => {
+    const savedChats = localStorage.getItem("novachat-chats");
+    const savedActiveChatId = localStorage.getItem("novachat-active-chat");
+
+    if (savedChats) {
+      try {
+        setChats(JSON.parse(savedChats));
+      } catch (error) {
+        console.error("Failed to load chats:", error);
+      }
+    }
+
+    if (savedActiveChatId) {
+      setActiveChatId(savedActiveChatId);
+    }
+
+    setIsHydrated(true);
+  }, []);
+
+  // Save Chats
+  useEffect(() => {
+    if (!isHydrated) {
+      localStorage.setItem("novachat-chats", JSON.stringify(chats));
+    }
+  }, [chats, isHydrated]);
+
+  return;
+};
+
+// Save Active Chats
+useEffect(() => {
+  if (!isHydrated) return;
+
+  if (activeChatId) {
+    localStorage.setItem("novachat-active-chat", activeChatId);
+  } else {
+    localStorage.removeItem("novachat-active-chat");
+  }
+}, [activeChatId, isHydrated]);
+
+// Create Chat
+const createChat = () => {
+  const newChat = {
+    id: crypto.randomUUID(),
+    title: "New Chat",
+    messages: [],
+    createAt: Date.now(),
+    updateAt: Date.now(),
+  };
+
+  setChats((prev) => [newChat, ...prev]);
+  setActiveChatId(newChat.id);
+
+  return newChat;
+};
+
+// Delete All Chat
+const deleteAllChats = () => {
+  setChats([]);
+  setActiveChatId(null);
+};
+
+// Delete Single Chat
+const deleteSingleChat=(chatId)=>{
+  setChats([...chats].filter((chat)=>chat.id !==chatId))
+}
+
+// Select Chat
+export default useConversation;
