@@ -3,12 +3,12 @@ import useConversations from "../hooks/useConversations";
 
 const ConversationContext = createContext(null);
 
-export function ConversationProvider({ childern }) {
+export function ConversationProvider({ children }) {
   const conversation = useConversations();
 
   return (
     <ConversationContext.Provider value={conversation}>
-      {childern}
+      {children}
     </ConversationContext.Provider>
   );
 }

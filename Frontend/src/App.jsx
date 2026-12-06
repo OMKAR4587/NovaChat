@@ -13,7 +13,7 @@ function App() {
     activeChatId,
     createChat,
     deleteAllChats,
-    deleteChat,
+    deleteSingleChat,
     selectChat,
     renameChat,
   } = useConversationContext();
