@@ -6,8 +6,7 @@ const useConversation = () => {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
 
-  const activeChat =
-    chats.find((chat) => chat.id === activeChatId) || null;
+  const activeChat = chats.find((chat) => chat.id === activeChatId) || null;
 
   // Load chats from localStorage
   useEffect(() => {
@@ -17,18 +16,13 @@ const useConversation = () => {
     if (savedChats) {
       try {
         const parsedChats = JSON.parse(savedChats);
-
-        if (Array.isArray(parsedChats)) {
-          setChats(parsedChats);
-        }
+        if (Array.isArray(parsedChats)) setChats(parsedChats);
       } catch (error) {
         console.error("Failed to load chats:", error);
       }
     }
 
-    if (savedActiveChatId) {
-      setActiveChatId(savedActiveChatId);
-    }
+    if (savedActiveChatId) setActiveChatId(savedActiveChatId);
 
     setIsHydrated(true);
   }, []);
@@ -36,7 +30,6 @@ const useConversation = () => {
   // Save chats
   useEffect(() => {
     if (!isHydrated) return;
-
     localStorage.setItem("novachat-chats", JSON.stringify(chats));
   }, [chats, isHydrated]);
 
@@ -57,6 +50,7 @@ const useConversation = () => {
       id: crypto.randomUUID(),
       title: "New Chat",
       messages: [],
+      isPinned: false,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
@@ -77,32 +71,34 @@ const useConversation = () => {
   const deleteSingleChat = (chatId) => {
     setChats((prev) => prev.filter((chat) => chat.id !== chatId));
 
-    if (activeChatId === chatId) {
-      setActiveChatId(null);
-    }
+    if (activeChatId === chatId) setActiveChatId(null);
   };
 
   // Select chat
   const selectChat = (chatId) => {
-    if (chatId) {
-      setActiveChatId(chatId);
-    }
+    if (chatId) setActiveChatId(chatId);
   };
 
   // Rename chat
   const renameChat = (chatId, newTitle) => {
     const trimmedTitle = newTitle.trim();
-
     if (!trimmedTitle) return;
 
     setChats((prev) =>
       prev.map((chat) =>
         chat.id === chatId
-          ? {
-              ...chat,
-              title: trimmedTitle,
-              updatedAt: Date.now(),
-            }
+          ? { ...chat, title: trimmedTitle, updatedAt: Date.now() }
+          : chat
+      )
+    );
+  };
+
+  // Pin / Unpin chat
+  const togglePinChat = (chatId) => {
+    setChats((prev) =>
+      prev.map((chat) =>
+        chat.id === chatId
+          ? { ...chat, isPinned: !chat.isPinned }
           : chat
       )
     );
@@ -116,6 +112,7 @@ const useConversation = () => {
     createChat,
     deleteAllChats,
     deleteSingleChat,
+    togglePinChat,
     selectChat,
     renameChat,
   };

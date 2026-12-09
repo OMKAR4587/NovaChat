@@ -1,48 +1,42 @@
-import { useEffect, useState } from "react";
 
+import { useEffect, useState } from "react";
 import {
-  Bot,
-  PanelLeft,
-  SquarePen,
-  Search,
-  Ellipsis,
-  Pencil,
-  Trash2,
-  UserRound,
-  ChevronDown,
-  MessageSquare,
-  X,
+  Bot, PanelLeft, SquarePen, Search, Ellipsis, Pencil, Trash2,
+  UserRound, ChevronDown, ChevronRight, MessageSquare, X, Pin,
+  PinOff, LogIn, LogOut, MessageSquareDot
 } from "lucide-react";
 import RenameModal from "../../../components/ui/RenameModal";
+import { useConversationContext } from "../../../context/ConversationContext";
 
-function Sidebar({
-  isSidebarOpen,
-  onToggleSidebar,
-  onNewChat,
-  onDeleteChat,
-  onRenameChat,
-  setIsDeleteAllChat,
-  isDeleteAllChat,
-  chats = [],
-  activeChatId,
-  onSelectChat,
-}) {
+function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRenameChat, setIsDeleteAllChat, isDeleteAllChat, chats = [], activeChatId, onSelectChat }) {
+  const { togglePinChat } = useConversationContext();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [openMenuId, setOpenMenuId] = useState(null);
   const [isHovered, setIsHovered] = useState(false);
   const [renamingChat, setRenamingChat] = useState(null);
   const [renameValue, setRenameValue] = useState("");
-  // Close menu when clicking outside
+  const [showPinned, setShowPinned] = useState(true);
+  const [showRecent, setShowRecent] = useState(true);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [activeSidePanel, setActiveSidePanel] = useState(null);
+
+  // Close dropdowns and side panel when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!event.target.closest("[data-chat-menu]")) {
-        setOpenMenuId(null);
+      if (!event.target.closest("[data-chat-menu]")) setOpenMenuId(null);
+      if (!event.target.closest("[data-profile-menu]")) setShowProfileMenu(false);
+
+      if (!event.target.closest("[data-side-panel]") && !event.target.closest("[data-side-panel-trigger]")) {
+        setActiveSidePanel(null);
       }
     };
 
     const handleEscape = (event) => {
       if (event.key === "Escape") {
         setOpenMenuId(null);
+        setShowProfileMenu(false);
+        setActiveSidePanel(null);
       }
     };
 
@@ -56,12 +50,25 @@ function Sidebar({
   }, []);
 
   // Search conversations
-  const filteredChats = chats.filter((chat) =>
-    (chat.title || "").toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const filteredChats = chats.filter((chat) => (chat.title || "").toLowerCase().includes(searchQuery.toLowerCase()));
+
+  // Separate pinned and recent conversations
+  const pinnedChats = filteredChats.filter((chat) => chat.isPinned);
+  const recentChats = filteredChats.filter((chat) => !chat.isPinned);
+
+  // Open side panel
+  const handleSidePanel = (panel) => {
+    setActiveSidePanel((prev) => prev === panel ? null : panel);
+    setSearchQuery("");
+  };
+
+  // Select chat from side panel
+  const handlePanelChatSelect = (chatId) => {
+    setActiveSidePanel(null);
+    onSelectChat(chatId);
+  };
 
   // Rename conversation
-  // Open rename modal
   const handleRename = (chat) => {
     setOpenMenuId(null);
     setRenamingChat(chat);
@@ -77,13 +84,11 @@ function Sidebar({
   // Save renamed conversation
   const handleSaveRename = (event) => {
     event.preventDefault();
-
     const trimmedTitle = renameValue.trim();
 
     if (!trimmedTitle || !renamingChat) return;
 
     onRenameChat(renamingChat.id, trimmedTitle);
-
     handleCloseRename();
   };
 
@@ -91,355 +96,266 @@ function Sidebar({
   const icon = isHovered ? <PanelLeft size={18} /> : <Bot size={24} />;
 
   return (
-    <div className="flex h-full w-full flex-col bg-white p-3">
-      {/* ================= BRAND / HEADER ================= */}
-
-      <div
-        className={`
-          relative flex items-center px-2 py-3
-          ${isSidebarOpen ? "gap-3" : "justify-center"}
-        `}
-      >
-        {/* Logo and toggle */}
-        <button
-          type="button"
-          onClick={onToggleSidebar}
-          onMouseEnter={() =>
-            isSidebarOpen ? setIsHovered(false) : setIsHovered(true)
-          }
-          onMouseLeave={() => setIsHovered(false)}
-          className="
-            flex size-8 shrink-0 cursor-pointer
-            items-center justify-center
-            rounded-xl bg-zinc-900 text-white
-            transition-transform duration-200
-            hover:scale-105
-            active:scale-95
-          "
-          aria-label={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-          title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-        >
+    <div className="relative flex h-full w-full flex-col bg-white p-3">
+      {/* BRAND / HEADER */}
+      <div className={`relative flex items-center px-2 py-3 ${isSidebarOpen ? "gap-3" : "justify-center"}`}>
+        <button type="button" onClick={onToggleSidebar} onMouseEnter={() => isSidebarOpen ? setIsHovered(false) : setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-zinc-900 text-white transition-transform duration-200 hover:scale-105 active:scale-95" aria-label={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"} title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}>
           {icon}
         </button>
 
-        {/* Brand name */}
         {isSidebarOpen && (
           <div className="min-w-0 overflow-hidden whitespace-nowrap">
-            <h1 className="text-sm font-semibold tracking-tight text-zinc-900">
-              NovaChat
-            </h1>
-
+            <h1 className="text-sm font-semibold tracking-tight text-zinc-900">NovaChat</h1>
             <p className="text-xs text-zinc-500">Your AI assistant</p>
           </div>
         )}
 
-        {/* Desktop close sidebar button */}
         {isSidebarOpen && (
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            className="
-              ml-auto hidden size-8 shrink-0 cursor-pointer
-              items-center justify-center rounded-lg
-              text-zinc-500 transition-colors duration-200
-              hover:bg-zinc-100 hover:text-zinc-900
-              active:scale-95 md:flex
-            "
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-          >
+          <button type="button" onClick={onToggleSidebar} className="ml-auto hidden size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-500 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 md:flex" aria-label="Collapse sidebar" title="Collapse sidebar">
             <PanelLeft size={19} />
           </button>
         )}
       </div>
 
-      {/* ================= MAIN NAVIGATION ================= */}
-
+      {/* MAIN NAVIGATION */}
       <div className="shrink-0 space-y-2 pt-3">
-        {/* New Chat */}
-        <button
-          type="button"
-          onClick={onNewChat}
-          title={!isSidebarOpen ? "New chat" : undefined}
-          aria-label="New chat"
-          className={`
-            flex w-full items-center rounded-xl
-             text-sm font-medium cursor-pointer
-            transition hover:bg-zinc-100
-            active:scale-[0.98]
-            ${isSidebarOpen ? "gap-3 px-3 py-2.5" : "justify-center px-0 py-2.5"}
-          `}
-        >
-          <SquarePen className="shrink-0" size={isSidebarOpen ? 18 : 22} />
-
+        <button type="button" onClick={onNewChat} title={!isSidebarOpen ? "New chat" : undefined} aria-label="New chat" className={`flex h-10 w-full cursor-pointer items-center rounded-lg text-sm font-medium transition hover:bg-zinc-100 active:scale-[0.98] ${isSidebarOpen ? "gap-3 px-3" : "justify-center"}`}>
+          <SquarePen size={18} strokeWidth={1.8} className="shrink-0" />
           {isSidebarOpen && <span>New chat</span>}
         </button>
 
-        {/* Search */}
         {isSidebarOpen && (
           <div className="relative">
-            <Search
-              size={17}
-              className="
-                absolute left-3 top-1/2
-                -translate-y-1/2 text-zinc-400
-              "
-            />
-
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search conversations"
-              aria-label="Search conversations"
-              className="
-                w-full rounded-xl border border-zinc-200
-                bg-zinc-50 py-2 pl-9 pr-9 text-sm
-                text-zinc-800 outline-none transition
-                placeholder:text-zinc-400
-                focus:border-zinc-400 focus:bg-white
-              "
-            />
+            <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <input type="text" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-9 text-sm text-zinc-800 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white" />
 
             {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                className="
-                  absolute right-2 top-1/2
-                  flex size-6 -translate-y-1/2
-                  items-center justify-center rounded-md
-                  text-zinc-400 hover:bg-zinc-200
-                "
-              >
+              <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200">
                 <X size={14} />
               </button>
             )}
           </div>
         )}
+
+        {!isSidebarOpen && (
+          <div className="flex flex-col items-center gap-1">
+            <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("search")} title="Search conversations" aria-label="Search conversations" className={`flex size-10 items-center justify-center rounded-lg transition ${activeSidePanel === "search" ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
+              <Search size={19} strokeWidth={1.8} />
+            </button>
+
+            <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("pinned")} title="Pinned conversations" aria-label="Pinned conversations" className={`flex size-10 items-center justify-center rounded-lg transition ${activeSidePanel === "pinned" ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
+              <Pin size={19} strokeWidth={1.8} />
+            </button>
+
+            <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("recent")} title="Recent conversations" aria-label="Recent conversations" className={`flex size-10 items-center justify-center rounded-lg transition ${activeSidePanel === "recent" ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
+              <MessageSquareDot size={19} strokeWidth={1.8} />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* ================= CONVERSATIONS ================= */}
-
+      {/* CONVERSATIONS */}
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {isSidebarOpen && (
           <>
-            {/* Section heading */}
             <div className="mb-3 flex items-center justify-between px-1">
-              <p
-                className="
-                text-[11px] font-semibold uppercase
-                tracking-wider text-zinc-400
-              "
-              >
-                Your conversations
-              </p>
-
-              {chats.length > 0 && (
-                <span className="text-[11px] text-zinc-400">
-                  {filteredChats.length}
-                </span>
-              )}
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Your conversations</p>
             </div>
 
-            {/* Empty state */}
             {filteredChats.length === 0 ? (
               <div className="rounded-xl px-3 py-6 text-center">
-                <MessageSquare
-                  size={22}
-                  className="mx-auto mb-2 text-zinc-300"
-                />
-
-                <p className="text-xs font-medium text-zinc-500">
-                  {searchQuery
-                    ? "No matching conversations"
-                    : "No conversations yet"}
-                </p>
-
-                <p className="mt-1 text-[11px] text-zinc-400">
-                  {searchQuery
-                    ? "Try another search"
-                    : "Start a new chat to get started"}
-                </p>
+                <MessageSquare size={22} className="mx-auto mb-2 text-zinc-300" />
+                <p className="text-xs font-medium text-zinc-500">{searchQuery ? "No matching conversations" : "No conversations yet"}</p>
+                <p className="mt-1 text-[11px] text-zinc-400">{searchQuery ? "Try another search" : "Start a new chat to get started"}</p>
               </div>
             ) : (
-              <div className="space-y-1 cursor-pointer">
-                {filteredChats.map((chat) => {
-                  const isActive = chat.id === activeChatId;
+              <div className="space-y-3">
+                {/* PINNED SECTION DROPDOWN */}
+                {pinnedChats.length > 0 && (
+                  <section>
+                    <button type="button" onClick={() => setShowPinned((prev) => !prev)} className="flex w-full items-center justify-between px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-700">
+                      <span className="flex items-center gap-2"><Pin size={13} /> Pinned</span>
+                      {showPinned ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    </button>
 
-                  return (
-                    <div
-                      key={chat.id}
-                      className={`
-                        group flex items-center gap-1 
-                        rounded-xl px-2 py-1.5 transition
-                        ${isActive ? "bg-zinc-100" : "hover:bg-zinc-50"}
-                      `}
-                    >
-                      {/* Select chat */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOpenMenuId(null);
-                          onSelectChat(chat.id);
-                        }}
-                        className={`
-                          min-w-0 flex-1 truncate py-1
-                          text-left text-[13px] cursor-pointer
-                          ${
-                            isActive
-                              ? "font-semibold text-zinc-900"
-                              : "text-zinc-600"
-                          }
-                        `}
-                      >
-                        {chat.title}
-                      </button>
-
-                      {/* Chat actions */}
-                      <div
-                        data-chat-menu
-                        className="relative shrink-0 cursor-pointer"
-                      >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setOpenMenuId((prev) =>
-                              prev === chat.id ? null : chat.id,
-                            )
-                          }
-                          aria-label={`Actions for ${chat.title}`}
-                          aria-expanded={openMenuId === chat.id}
-                          className="
-                            flex size-7 items-center cursor-pointer justify-center
-                            rounded-lg text-zinc-400 opacity-100
-                            transition hover:bg-zinc-200
-                            hover:text-zinc-800
-                            md:opacity-0
-                            md:group-hover:opacity-100
-                          "
-                        >
-                          <Ellipsis size={18} />
-                        </button>
-
-                        {/* Rename / Delete menu */}
-                        {openMenuId === chat.id && (
-                          <div
-                            className="
-                            absolute right-0 top-8 z-50 w-36 cursor-pointer
-                            rounded-xl border border-zinc-200
-                            bg-white p-1 shadow-xl
-                          "
-                          >
-                            <button
-                              type="button"
-                              onClick={() => handleRename(chat)}
-                              className="
-                                flex w-full items-center gap-2
-                                rounded-lg px-3 py-2 text-left
-                                text-xs text-zinc-700
-                                hover:bg-zinc-100 cursor-pointer
-                              "
-                            >
-                              <Pencil size={14} />
-                              Rename
+                    {showPinned && (
+                      <div className="mt-1 space-y-1">
+                        {pinnedChats.map((chat) => (
+                          <div key={chat.id} className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 transition ${chat.id === activeChatId ? "bg-zinc-100" : "hover:bg-zinc-50"}`}>
+                            <button type="button" onClick={() => { setOpenMenuId(null); onSelectChat(chat.id); }} className={`min-w-0 flex-1 truncate py-1 text-left text-[13px] ${chat.id === activeChatId ? "font-semibold text-zinc-900" : "text-zinc-600"}`}>
+                              {chat.title}
                             </button>
 
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                onDeleteChat(chat.id);
-                              }}
-                              className="
-                                flex w-full items-center gap-2
-                                rounded-lg px-3 py-2 text-left
-                                text-xs text-red-600 cursor-pointer
-                                hover:bg-red-50
-                              "
-                            >
-                              <Trash2 size={14} />
-                              Delete
-                            </button>
+                            <div data-chat-menu className="relative shrink-0">
+                              <button type="button" onClick={() => setOpenMenuId((prev) => prev === chat.id ? null : chat.id)} aria-label={`Actions for ${chat.title}`} className="flex size-7 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 md:opacity-0 md:group-hover:opacity-100">
+                                <Ellipsis size={18} />
+                              </button>
+
+                              {openMenuId === chat.id && (
+                                <div className="absolute right-0 top-8 z-50 w-36 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl">
+                                  <button type="button" onClick={() => { togglePinChat(chat.id); setOpenMenuId(null); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
+                                    <PinOff size={14} /> Unpin
+                                  </button>
+                                  <button type="button" onClick={() => handleRename(chat)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
+                                    <Pencil size={14} /> Rename
+                                  </button>
+                                  <button type="button" onClick={() => { setOpenMenuId(null); onDeleteChat(chat.id); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50">
+                                    <Trash2 size={14} /> Delete
+                                  </button>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        )}
+                        ))}
                       </div>
-                    </div>
-                  );
-                })}
+                    )}
+                  </section>
+                )}
+
+                {/* RECENT SECTION DROPDOWN */}
+                {recentChats.length > 0 && (
+                  <section>
+                    <button type="button" onClick={() => setShowRecent((prev) => !prev)} className="flex w-full items-center justify-between px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-700">
+                      <span className="flex items-center gap-2"><MessageSquareDot size={13} /> Recents</span>
+                      {showRecent ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    </button>
+
+                    {showRecent && (
+                      <div className="mt-1 space-y-1">
+                        {recentChats.map((chat) => (
+                          <div key={chat.id} className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 transition ${chat.id === activeChatId ? "bg-zinc-100" : "hover:bg-zinc-50"}`}>
+                            <button type="button" onClick={() => { setOpenMenuId(null); onSelectChat(chat.id); }} className={`min-w-0 flex-1 truncate py-1 text-left text-[13px] ${chat.id === activeChatId ? "font-semibold text-zinc-900" : "text-zinc-600"}`}>
+                              {chat.title}
+                            </button>
+
+                            <div data-chat-menu className="relative shrink-0">
+                              <button type="button" onClick={() => setOpenMenuId((prev) => prev === chat.id ? null : chat.id)} aria-label={`Actions for ${chat.title}`} className="flex size-7 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 md:opacity-0 md:group-hover:opacity-100">
+                                <Ellipsis size={18} />
+                              </button>
+
+                              {openMenuId === chat.id && (
+                                <div className="absolute right-0 top-8 z-50 w-36 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl">
+                                  <button type="button" onClick={() => { togglePinChat(chat.id); setOpenMenuId(null); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
+                                    <Pin size={14} /> Pin chat
+                                  </button>
+                                  <button type="button" onClick={() => handleRename(chat)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
+                                    <Pencil size={14} /> Rename
+                                  </button>
+                                  <button type="button" onClick={() => { setOpenMenuId(null); onDeleteChat(chat.id); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50">
+                                    <Trash2 size={14} /> Delete
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
               </div>
             )}
           </>
         )}
       </div>
 
-      {/* ================= BOTTOM SECTION ================= */}
-
-      <div className="shrink-0 border-t border-zinc-100 ">
-        {/* Delete all conversations */}
+      {/* BOTTOM SECTION */}
+      <div className="shrink-0 border-t border-zinc-100">
         {chats.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setIsDeleteAllChat(!isDeleteAllChat)}
-            title={!isSidebarOpen ? "Delete all conversations" : undefined}
-            aria-label="Delete all conversations"
-            className={`
-             mb-2 flex w-full items-center rounded-xl
-             py-2.5 text-xs font-medium cursor-pointer
-            text-zinc-500 transition
-            hover:bg-red-50 hover:text-red-600
-             ${isSidebarOpen ? "gap-3 px-3" : "justify-center px-0 py-3"}
-`}
-          >
-            <Trash2 className="shrink-0" size={isSidebarOpen ? 17 : 20} />
-
+          <button type="button" onClick={() => setIsDeleteAllChat(!isDeleteAllChat)} title={!isSidebarOpen ? "Delete all conversations" : undefined} aria-label="Delete all conversations" className={`mb-2 flex h-10 w-full cursor-pointer items-center rounded-lg text-xs font-medium text-zinc-500 transition hover:bg-red-50 hover:text-red-600 ${isSidebarOpen ? "gap-3 px-3" : "justify-center"}`}>
+            <Trash2 size={18} strokeWidth={1.8} className="shrink-0" />
             {isSidebarOpen && <span>Delete all conversations</span>}
           </button>
         )}
 
-        {/* Guest profile */}
-        <button
-          type="button"
-          title="Guest profile"
-          className={`
-            flex w-full items-center rounded-xl p-2
-            transition hover:bg-zinc-100 cursor-pointer
-            ${isSidebarOpen ? "gap-3" : "justify-center"}
-          `}
-        >
-          <div
-            className="
-            flex size-9 shrink-0 items-center justify-center
-            rounded-full bg-amber-100 text-amber-700
-          "
-          >
-            <UserRound size={18} />
+        {/* LOGIN / LOGOUT PROFILE DROPDOWN */}
+        <div data-profile-menu className="relative">
+          <button type="button" onClick={() => setShowProfileMenu((prev) => !prev)} aria-expanded={showProfileMenu} title="Guest profile" className={`flex w-full items-center rounded-xl p-2 transition hover:bg-zinc-100 cursor-pointer ${isSidebarOpen ? "gap-3" : "justify-center"}`}>
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+              <UserRound size={18} />
+            </div>
+
+            {isSidebarOpen && (
+              <>
+                <div className="min-w-0 flex-1 text-left">
+                  <p className="text-xs font-semibold text-zinc-800">Guest User</p>
+                  <p className="text-[11px] text-zinc-400">Local workspace</p>
+                </div>
+                <ChevronDown size={16} className={`text-zinc-400 transition-transform ${showProfileMenu ? "rotate-180" : ""}`} />
+              </>
+            )}
+          </button>
+
+          {showProfileMenu && (
+            <div className={`absolute bottom-full z-50 mb-2 w-48 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl ${isSidebarOpen ? "left-0" : "left-12"}`}>
+              <button type="button" onClick={() => setShowProfileMenu(false)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-100">
+                <LogIn size={16} /> Login
+              </button>
+              <button type="button" onClick={() => setShowProfileMenu(false)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-100">
+                <LogOut size={16} /> Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* COLLAPSED SIDEBAR SIDE PANEL */}
+      {!isSidebarOpen && activeSidePanel && (
+        <div data-side-panel className="fixed left-16 top-0 z-[9999] flex h-screen w-72 flex-col border border-zinc-200 bg-white shadow-xl">
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-100 px-4">
+            <div className="flex items-center gap-2">
+              {activeSidePanel === "search" && <><Search size={17} /><h2 className="text-sm font-semibold">Search chats</h2></>}
+              {activeSidePanel === "pinned" && <><Pin size={17} /><h2 className="text-sm font-semibold">Pinned chats</h2></>}
+              {activeSidePanel === "recent" && <><MessageSquareDot size={17} /><h2 className="text-sm font-semibold">Recent chats</h2></>}
+            </div>
+            <button type="button" onClick={() => setActiveSidePanel(null)} aria-label="Close panel" className="flex size-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
+              <X size={17} />
+            </button>
           </div>
 
-          {isSidebarOpen && (
-            <>
-              <div className="min-w-0 flex-1 text-left">
-                <p className="text-xs font-semibold text-zinc-800">
-                  Guest User
-                </p>
-
-                <p className="text-[11px] text-zinc-400">Local workspace</p>
+          {activeSidePanel === "search" && (
+            <div className="flex min-h-0 flex-1 flex-col p-3">
+              <div className="relative mb-3 shrink-0">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input autoFocus type="text" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search conversations..." className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-8 text-sm outline-none focus:border-zinc-400 focus:bg-white" />
+                {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200"><X size={14} /></button>}
               </div>
-
-              <ChevronDown size={16} className="text-zinc-400" />
-            </>
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                {filteredChats.length > 0 ? filteredChats.map((chat) => (
+                  <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"}`}>
+                    <MessageSquare size={15} className="shrink-0 text-zinc-400" />
+                    <span className="truncate">{chat.title}</span>
+                  </button>
+                )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">{searchQuery ? "No matching conversations" : "No conversations yet"}</p>}
+              </div>
+            </div>
           )}
-        </button>
-      </div>
-      <RenameModal
-        isOpen={Boolean(renamingChat)}
-        chat={renamingChat}
-        value={renameValue}
-        onChange={setRenameValue}
-        onClose={handleCloseRename}
-        onSave={handleSaveRename}
-      />
+
+          {activeSidePanel === "pinned" && (
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              {pinnedChats.length > 0 ? pinnedChats.map((chat) => (
+                <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"}`}>
+                  <Pin size={15} className="shrink-0 text-zinc-400" />
+                  <span className="truncate">{chat.title}</span>
+                </button>
+              )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">No pinned conversations</p>}
+            </div>
+          )}
+
+          {activeSidePanel === "recent" && (
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              {recentChats.length > 0 ? recentChats.map((chat) => (
+                <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"}`}>
+                  <MessageSquare size={15} className="shrink-0 text-zinc-400" />
+                  <span className="truncate">{chat.title}</span>
+                </button>
+              )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">No recent conversations</p>}
+            </div>
+          )}
+        </div>
+      )}
+
+      <RenameModal isOpen={Boolean(renamingChat)} chat={renamingChat} value={renameValue} onChange={setRenameValue} onClose={handleCloseRename} onSave={handleSaveRename} />
     </div>
   );
 }
