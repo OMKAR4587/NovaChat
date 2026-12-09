@@ -130,7 +130,7 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
             <input type="text" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-9 text-sm text-zinc-800 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white" />
 
             {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200">
+              <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200">
                 <X size={14} />
               </button>
             )}
@@ -138,18 +138,96 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
         )}
 
         {!isSidebarOpen && (
-          <div className="flex flex-col items-center gap-1">
-            <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("search")} title="Search conversations" aria-label="Search conversations" className={`flex size-10 items-center justify-center rounded-lg transition ${activeSidePanel === "search" ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
-              <Search size={19} strokeWidth={1.8} />
-            </button>
+          <div className="flex flex-col items-center gap-2">
 
-            <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("pinned")} title="Pinned conversations" aria-label="Pinned conversations" className={`flex size-10 items-center justify-center rounded-lg transition ${activeSidePanel === "pinned" ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
-              <Pin size={19} strokeWidth={1.8} />
-            </button>
+            {/* SEARCH ICON + PANEL */}
+            <div className="relative">
+              <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("search")} title="Search conversations" aria-label="Search conversations" className={`flex size-10 cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ${activeSidePanel === "search" ? "bg-zinc-900 text-white shadow-md" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
+                <Search size={19} strokeWidth={1.8} />
+              </button>
 
-            <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("recent")} title="Recent conversations" aria-label="Recent conversations" className={`flex size-10 items-center justify-center rounded-lg transition ${activeSidePanel === "recent" ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
-              <MessageSquareDot size={19} strokeWidth={1.8} />
-            </button>
+              {activeSidePanel === "search" && (
+                <div data-side-panel className="absolute left-full top-0 z-[9999] ml-3 flex h-fit max-h-[min(24rem,calc(100dvh-24px))] w-72 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/15 animate-in fade-in slide-in-from-left-2 duration-200">
+                  <div className="flex h-14 shrink-0 items-center border-b border-zinc-100 bg-zinc-50/80 px-4">
+                    <div className="flex items-center gap-2.5">
+                      {/* <div className="flex size-8 items-center justify-center rounded-lg bg-white text-zinc-700 shadow-sm ring-1 ring-zinc-200"><Search size={16} /></div> */}
+                      <h2 className="text-sm font-semibold text-zinc-800">Search chats</h2>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col p-3">
+                    <div className="relative mb-3 shrink-0">
+                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                      <input autoFocus type="text" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search conversations..." className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pl-9 pr-8 text-sm outline-none transition focus:border-zinc-400 focus:bg-white focus:ring-2 focus:ring-zinc-100" />
+                      {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200"><X size={14} /></button>}
+                    </div>
+                    <div className="max-h-64 space-y-1 overflow-y-auto">
+                      {filteredChats.length > 0 ? filteredChats.map((chat) => (
+                        <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"}`}>
+                          <MessageSquare size={15} className="shrink-0 text-zinc-400" />
+                          <span className="truncate">{chat.title}</span>
+                        </button>
+                      )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">{searchQuery ? "No matching conversations" : "No conversations yet"}</p>}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* PINNED ICON + PANEL */}
+            <div className="relative">
+              <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("pinned")} title="Pinned conversations" aria-label="Pinned conversations" className={`flex size-10 cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ${activeSidePanel === "pinned" ? "bg-zinc-900 text-white shadow-md" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
+                <Pin size={19} strokeWidth={1.8} />
+              </button>
+
+              {activeSidePanel === "pinned" && (
+                <div data-side-panel className="absolute left-full top-0 z-[9999] ml-3 flex h-fit max-h-[min(24rem,calc(100dvh-24px))] w-72 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/15 animate-in fade-in slide-in-from-left-2 duration-200">
+                  <div className="flex h-14 shrink-0 items-center border-b border-zinc-100 bg-zinc-50/80 px-4">
+                    <div className="flex items-center gap-2.5">
+                      {/* <div className="flex size-8 items-center justify-center rounded-lg bg-white text-zinc-700 shadow-sm ring-1 ring-zinc-200"><Pin size={16} /></div> */}
+                      <h2 className="text-sm font-semibold text-zinc-800">Pinned chats</h2>
+                    </div>
+                  </div>
+
+                  <div className="max-h-80 space-y-1 overflow-y-auto p-3">
+                    {pinnedChats.length > 0 ? pinnedChats.map((chat) => (
+                      <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-100"}`}>
+                        {/* <Pin size={15} className="shrink-0 text-zinc-400" /> */}
+                        <span className="truncate">{chat.title}</span>
+                      </button>
+                    )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">No pinned conversations</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* RECENT ICON + PANEL */}
+            <div className="relative">
+              <button type="button" data-side-panel-trigger onClick={() => handleSidePanel("recent")} title="Recent conversations" aria-label="Recent conversations" className={`flex size-10 cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ${activeSidePanel === "recent" ? "bg-zinc-900 text-white shadow-md" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"}`}>
+                <MessageSquareDot size={19} strokeWidth={1.8} />
+              </button>
+
+              {activeSidePanel === "recent" && (
+                <div data-side-panel className="absolute left-full top-0 z-[9999] ml-3 flex h-fit max-h-[min(24rem,calc(100dvh-24px))] w-72 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/15 animate-in fade-in slide-in-from-left-2 duration-200">
+                  <div className="flex h-14 shrink-0 items-center border-b border-zinc-100 bg-zinc-50/80 px-4">
+                    <div className="flex items-center gap-2.5">
+                      {/* <div className="flex size-8 items-center justify-center rounded-lg bg-white text-zinc-700 shadow-sm ring-1 ring-zinc-200"><MessageSquareDot size={16} /></div> */}
+                      <h2 className="text-sm font-semibold text-zinc-800">Recent chats</h2>
+                    </div>
+                  </div>
+
+                  <div className="max-h-80 space-y-1 overflow-y-auto p-3">
+                    {recentChats.length > 0 ? recentChats.map((chat) => (
+                      <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"}`}>
+                        <MessageSquare size={15} className="shrink-0 text-zinc-400" />
+                        <span className="truncate">{chat.title}</span>
+                      </button>
+                    )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">No recent conversations</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+
           </div>
         )}
       </div>
@@ -173,7 +251,7 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
                 {/* PINNED SECTION DROPDOWN */}
                 {pinnedChats.length > 0 && (
                   <section>
-                    <button type="button" onClick={() => setShowPinned((prev) => !prev)} className="flex w-full items-center justify-between px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-700">
+                    <button type="button" onClick={() => setShowPinned((prev) => !prev)} className="flex w-full cursor-pointer items-center justify-between px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-700">
                       <span className="flex items-center gap-2"><Pin size={13} /> Pinned</span>
                       {showPinned ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                     </button>
@@ -182,24 +260,24 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
                       <div className="mt-1 space-y-1">
                         {pinnedChats.map((chat) => (
                           <div key={chat.id} className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 transition ${chat.id === activeChatId ? "bg-zinc-100" : "hover:bg-zinc-50"}`}>
-                            <button type="button" onClick={() => { setOpenMenuId(null); onSelectChat(chat.id); }} className={`min-w-0 flex-1 truncate py-1 text-left text-[13px] ${chat.id === activeChatId ? "font-semibold text-zinc-900" : "text-zinc-600"}`}>
+                            <button type="button" onClick={() => { setOpenMenuId(null); onSelectChat(chat.id); }} className={`min-w-0 flex-1 cursor-pointer truncate py-1 text-left text-[13px] ${chat.id === activeChatId ? "font-semibold text-zinc-900" : "text-zinc-600"}`}>
                               {chat.title}
                             </button>
 
                             <div data-chat-menu className="relative shrink-0">
-                              <button type="button" onClick={() => setOpenMenuId((prev) => prev === chat.id ? null : chat.id)} aria-label={`Actions for ${chat.title}`} className="flex size-7 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 md:opacity-0 md:group-hover:opacity-100">
+                              <button type="button" onClick={() => setOpenMenuId((prev) => prev === chat.id ? null : chat.id)} aria-label={`Actions for ${chat.title}`} className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 md:opacity-0 md:group-hover:opacity-100">
                                 <Ellipsis size={18} />
                               </button>
 
                               {openMenuId === chat.id && (
                                 <div className="absolute right-0 top-8 z-50 w-36 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl">
-                                  <button type="button" onClick={() => { togglePinChat(chat.id); setOpenMenuId(null); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
+                                  <button type="button" onClick={() => { togglePinChat(chat.id); setOpenMenuId(null); }} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
                                     <PinOff size={14} /> Unpin
                                   </button>
-                                  <button type="button" onClick={() => handleRename(chat)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
+                                  <button type="button" onClick={() => handleRename(chat)} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
                                     <Pencil size={14} /> Rename
                                   </button>
-                                  <button type="button" onClick={() => { setOpenMenuId(null); onDeleteChat(chat.id); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50">
+                                  <button type="button" onClick={() => { setOpenMenuId(null); onDeleteChat(chat.id); }} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50">
                                     <Trash2 size={14} /> Delete
                                   </button>
                                 </div>
@@ -215,7 +293,7 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
                 {/* RECENT SECTION DROPDOWN */}
                 {recentChats.length > 0 && (
                   <section>
-                    <button type="button" onClick={() => setShowRecent((prev) => !prev)} className="flex w-full items-center justify-between px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-700">
+                    <button type="button" onClick={() => setShowRecent((prev) => !prev)} className="flex w-full cursor-pointer items-center justify-between px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-700">
                       <span className="flex items-center gap-2"><MessageSquareDot size={13} /> Recents</span>
                       {showRecent ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                     </button>
@@ -224,24 +302,24 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
                       <div className="mt-1 space-y-1">
                         {recentChats.map((chat) => (
                           <div key={chat.id} className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 transition ${chat.id === activeChatId ? "bg-zinc-100" : "hover:bg-zinc-50"}`}>
-                            <button type="button" onClick={() => { setOpenMenuId(null); onSelectChat(chat.id); }} className={`min-w-0 flex-1 truncate py-1 text-left text-[13px] ${chat.id === activeChatId ? "font-semibold text-zinc-900" : "text-zinc-600"}`}>
+                            <button type="button" onClick={() => { setOpenMenuId(null); onSelectChat(chat.id); }} className={`min-w-0 flex-1 cursor-pointer truncate py-1 text-left text-[13px] ${chat.id === activeChatId ? "font-semibold text-zinc-900" : "text-zinc-600"}`}>
                               {chat.title}
                             </button>
 
                             <div data-chat-menu className="relative shrink-0">
-                              <button type="button" onClick={() => setOpenMenuId((prev) => prev === chat.id ? null : chat.id)} aria-label={`Actions for ${chat.title}`} className="flex size-7 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 md:opacity-0 md:group-hover:opacity-100">
+                              <button type="button" onClick={() => setOpenMenuId((prev) => prev === chat.id ? null : chat.id)} aria-label={`Actions for ${chat.title}`} className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 md:opacity-0 md:group-hover:opacity-100">
                                 <Ellipsis size={18} />
                               </button>
 
                               {openMenuId === chat.id && (
                                 <div className="absolute right-0 top-8 z-50 w-36 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl">
-                                  <button type="button" onClick={() => { togglePinChat(chat.id); setOpenMenuId(null); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
+                                  <button type="button" onClick={() => { togglePinChat(chat.id); setOpenMenuId(null); }} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
                                     <Pin size={14} /> Pin chat
                                   </button>
-                                  <button type="button" onClick={() => handleRename(chat)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
+                                  <button type="button" onClick={() => handleRename(chat)} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100">
                                     <Pencil size={14} /> Rename
                                   </button>
-                                  <button type="button" onClick={() => { setOpenMenuId(null); onDeleteChat(chat.id); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50">
+                                  <button type="button" onClick={() => { setOpenMenuId(null); onDeleteChat(chat.id); }} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50">
                                     <Trash2 size={14} /> Delete
                                   </button>
                                 </div>
@@ -270,7 +348,7 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
 
         {/* LOGIN / LOGOUT PROFILE DROPDOWN */}
         <div data-profile-menu className="relative">
-          <button type="button" onClick={() => setShowProfileMenu((prev) => !prev)} aria-expanded={showProfileMenu} title="Guest profile" className={`flex w-full items-center rounded-xl p-2 transition hover:bg-zinc-100 cursor-pointer ${isSidebarOpen ? "gap-3" : "justify-center"}`}>
+          <button type="button" onClick={() => setShowProfileMenu((prev) => !prev)} aria-expanded={showProfileMenu} title="Guest profile" className={`flex w-full cursor-pointer items-center rounded-xl p-2 transition hover:bg-zinc-100 ${isSidebarOpen ? "gap-3" : "justify-center"}`}>
             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
               <UserRound size={18} />
             </div>
@@ -288,72 +366,16 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
 
           {showProfileMenu && (
             <div className={`absolute bottom-full z-50 mb-2 w-48 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl ${isSidebarOpen ? "left-0" : "left-12"}`}>
-              <button type="button" onClick={() => setShowProfileMenu(false)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-100">
+              <button type="button" onClick={() => setShowProfileMenu(false)} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-100">
                 <LogIn size={16} /> Login
               </button>
-              <button type="button" onClick={() => setShowProfileMenu(false)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-100">
+              <button type="button" onClick={() => setShowProfileMenu(false)} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-100">
                 <LogOut size={16} /> Logout
               </button>
             </div>
           )}
         </div>
       </div>
-
-      {/* COLLAPSED SIDEBAR SIDE PANEL */}
-      {!isSidebarOpen && activeSidePanel && (
-        <div data-side-panel className="fixed left-16 top-0 z-[9999] flex h-screen w-72 flex-col border border-zinc-200 bg-white shadow-xl">
-          <div className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-100 px-4">
-            <div className="flex items-center gap-2">
-              {activeSidePanel === "search" && <><Search size={17} /><h2 className="text-sm font-semibold">Search chats</h2></>}
-              {activeSidePanel === "pinned" && <><Pin size={17} /><h2 className="text-sm font-semibold">Pinned chats</h2></>}
-              {activeSidePanel === "recent" && <><MessageSquareDot size={17} /><h2 className="text-sm font-semibold">Recent chats</h2></>}
-            </div>
-            <button type="button" onClick={() => setActiveSidePanel(null)} aria-label="Close panel" className="flex size-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
-              <X size={17} />
-            </button>
-          </div>
-
-          {activeSidePanel === "search" && (
-            <div className="flex min-h-0 flex-1 flex-col p-3">
-              <div className="relative mb-3 shrink-0">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-                <input autoFocus type="text" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search conversations..." className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-8 text-sm outline-none focus:border-zinc-400 focus:bg-white" />
-                {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200"><X size={14} /></button>}
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                {filteredChats.length > 0 ? filteredChats.map((chat) => (
-                  <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"}`}>
-                    <MessageSquare size={15} className="shrink-0 text-zinc-400" />
-                    <span className="truncate">{chat.title}</span>
-                  </button>
-                )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">{searchQuery ? "No matching conversations" : "No conversations yet"}</p>}
-              </div>
-            </div>
-          )}
-
-          {activeSidePanel === "pinned" && (
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">
-              {pinnedChats.length > 0 ? pinnedChats.map((chat) => (
-                <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"}`}>
-                  <Pin size={15} className="shrink-0 text-zinc-400" />
-                  <span className="truncate">{chat.title}</span>
-                </button>
-              )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">No pinned conversations</p>}
-            </div>
-          )}
-
-          {activeSidePanel === "recent" && (
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">
-              {recentChats.length > 0 ? recentChats.map((chat) => (
-                <button key={chat.id} type="button" onClick={() => handlePanelChatSelect(chat.id)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${chat.id === activeChatId ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50"}`}>
-                  <MessageSquare size={15} className="shrink-0 text-zinc-400" />
-                  <span className="truncate">{chat.title}</span>
-                </button>
-              )) : <p className="px-3 py-6 text-center text-xs text-zinc-400">No recent conversations</p>}
-            </div>
-          )}
-        </div>
-      )}
 
       <RenameModal isOpen={Boolean(renamingChat)} chat={renamingChat} value={renameValue} onChange={setRenameValue} onClose={handleCloseRename} onSave={handleSaveRename} />
     </div>
