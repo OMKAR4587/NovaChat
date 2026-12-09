@@ -133,7 +133,10 @@ function App() {
           onCancelDelete={() => setChatToDelete(null)}
         />
       )}
+      
     </div>
+
+    
   );
 }
 

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -14,6 +13,7 @@ import {
   MessageSquare,
   X,
 } from "lucide-react";
+import RenameModal from "../../../components/ui/RenameModal";
 
 function Sidebar({
   isSidebarOpen,
@@ -30,7 +30,8 @@ function Sidebar({
   const [searchQuery, setSearchQuery] = useState("");
   const [openMenuId, setOpenMenuId] = useState(null);
   const [isHovered, setIsHovered] = useState(false);
-
+  const [renamingChat, setRenamingChat] = useState(null);
+  const [renameValue, setRenameValue] = useState("");
   // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -56,31 +57,41 @@ function Sidebar({
 
   // Search conversations
   const filteredChats = chats.filter((chat) =>
-    (chat.title || "").toLowerCase().includes(searchQuery.toLowerCase())
+    (chat.title || "").toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   // Rename conversation
+  // Open rename modal
   const handleRename = (chat) => {
     setOpenMenuId(null);
+    setRenamingChat(chat);
+    setRenameValue(chat.title);
+  };
 
-    const newTitle = window.prompt(
-      "Enter new chat name:",
-      chat.title
-    );
+  // Close rename modal
+  const handleCloseRename = () => {
+    setRenamingChat(null);
+    setRenameValue("");
+  };
 
-    if (newTitle === null || !newTitle.trim()) return;
+  // Save renamed conversation
+  const handleSaveRename = (event) => {
+    event.preventDefault();
 
-    onRenameChat(chat.id, newTitle);
+    const trimmedTitle = renameValue.trim();
+
+    if (!trimmedTitle || !renamingChat) return;
+
+    onRenameChat(renamingChat.id, trimmedTitle);
+
+    handleCloseRename();
   };
 
   // Sidebar logo hover icon
-  const icon = isHovered
-    ? <PanelLeft size={18} />
-    : <Bot size={24} />;
+  const icon = isHovered ? <PanelLeft size={18} /> : <Bot size={24} />;
 
   return (
     <div className="flex h-full w-full flex-col bg-white p-3">
-
       {/* ================= BRAND / HEADER ================= */}
 
       <div
@@ -93,7 +104,9 @@ function Sidebar({
         <button
           type="button"
           onClick={onToggleSidebar}
-          onMouseEnter={() => setIsHovered(true)}
+          onMouseEnter={() =>
+            isSidebarOpen ? setIsHovered(false) : setIsHovered(true)
+          }
           onMouseLeave={() => setIsHovered(false)}
           className="
             flex size-8 shrink-0 cursor-pointer
@@ -116,9 +129,7 @@ function Sidebar({
               NovaChat
             </h1>
 
-            <p className="text-xs text-zinc-500">
-              Your AI assistant
-            </p>
+            <p className="text-xs text-zinc-500">Your AI assistant</p>
           </div>
         )}
 
@@ -144,8 +155,7 @@ function Sidebar({
 
       {/* ================= MAIN NAVIGATION ================= */}
 
-      <div className="shrink-0 space-y-2 p-3">
-
+      <div className="shrink-0 space-y-2 pt-3">
         {/* New Chat */}
         <button
           type="button"
@@ -154,17 +164,15 @@ function Sidebar({
           aria-label="New chat"
           className={`
             flex w-full items-center rounded-xl
-            px-3 py-2.5 text-sm font-medium
+             text-sm font-medium cursor-pointer
             transition hover:bg-zinc-100
             active:scale-[0.98]
-            ${isSidebarOpen ? "gap-3" : "justify-center"}
+            ${isSidebarOpen ? "gap-3 px-3 py-2.5" : "justify-center px-0 py-2.5"}
           `}
         >
-          <SquarePen size={18} />
+          <SquarePen className="shrink-0" size={isSidebarOpen ? 18 : 22} />
 
-          {isSidebarOpen && (
-            <span>New chat</span>
-          )}
+          {isSidebarOpen && <span>New chat</span>}
         </button>
 
         {/* Search */}
@@ -214,16 +222,17 @@ function Sidebar({
 
       {/* ================= CONVERSATIONS ================= */}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {isSidebarOpen && (
           <>
             {/* Section heading */}
             <div className="mb-3 flex items-center justify-between px-1">
-              <p className="
+              <p
+                className="
                 text-[11px] font-semibold uppercase
                 tracking-wider text-zinc-400
-              ">
+              "
+              >
                 Your conversations
               </p>
 
@@ -255,8 +264,7 @@ function Sidebar({
                 </p>
               </div>
             ) : (
-              <div className="space-y-1">
-
+              <div className="space-y-1 cursor-pointer">
                 {filteredChats.map((chat) => {
                   const isActive = chat.id === activeChatId;
 
@@ -264,13 +272,9 @@ function Sidebar({
                     <div
                       key={chat.id}
                       className={`
-                        group flex items-center gap-1
+                        group flex items-center gap-1 
                         rounded-xl px-2 py-1.5 transition
-                        ${
-                          isActive
-                            ? "bg-zinc-100"
-                            : "hover:bg-zinc-50"
-                        }
+                        ${isActive ? "bg-zinc-100" : "hover:bg-zinc-50"}
                       `}
                     >
                       {/* Select chat */}
@@ -282,7 +286,7 @@ function Sidebar({
                         }}
                         className={`
                           min-w-0 flex-1 truncate py-1
-                          text-left text-[13px]
+                          text-left text-[13px] cursor-pointer
                           ${
                             isActive
                               ? "font-semibold text-zinc-900"
@@ -296,19 +300,19 @@ function Sidebar({
                       {/* Chat actions */}
                       <div
                         data-chat-menu
-                        className="relative shrink-0"
+                        className="relative shrink-0 cursor-pointer"
                       >
                         <button
                           type="button"
                           onClick={() =>
                             setOpenMenuId((prev) =>
-                              prev === chat.id ? null : chat.id
+                              prev === chat.id ? null : chat.id,
                             )
                           }
                           aria-label={`Actions for ${chat.title}`}
                           aria-expanded={openMenuId === chat.id}
                           className="
-                            flex size-7 items-center justify-center
+                            flex size-7 items-center cursor-pointer justify-center
                             rounded-lg text-zinc-400 opacity-100
                             transition hover:bg-zinc-200
                             hover:text-zinc-800
@@ -321,11 +325,13 @@ function Sidebar({
 
                         {/* Rename / Delete menu */}
                         {openMenuId === chat.id && (
-                          <div className="
-                            absolute right-0 top-8 z-50 w-36
+                          <div
+                            className="
+                            absolute right-0 top-8 z-50 w-36 cursor-pointer
                             rounded-xl border border-zinc-200
                             bg-white p-1 shadow-xl
-                          ">
+                          "
+                          >
                             <button
                               type="button"
                               onClick={() => handleRename(chat)}
@@ -333,7 +339,7 @@ function Sidebar({
                                 flex w-full items-center gap-2
                                 rounded-lg px-3 py-2 text-left
                                 text-xs text-zinc-700
-                                hover:bg-zinc-100
+                                hover:bg-zinc-100 cursor-pointer
                               "
                             >
                               <Pencil size={14} />
@@ -349,7 +355,7 @@ function Sidebar({
                               className="
                                 flex w-full items-center gap-2
                                 rounded-lg px-3 py-2 text-left
-                                text-xs text-red-600
+                                text-xs text-red-600 cursor-pointer
                                 hover:bg-red-50
                               "
                             >
@@ -362,7 +368,6 @@ function Sidebar({
                     </div>
                   );
                 })}
-
               </div>
             )}
           </>
@@ -371,8 +376,7 @@ function Sidebar({
 
       {/* ================= BOTTOM SECTION ================= */}
 
-      <div className="shrink-0 border-t border-zinc-100 p-3">
-
+      <div className="shrink-0 border-t border-zinc-100 ">
         {/* Delete all conversations */}
         {chats.length > 0 && (
           <button
@@ -381,18 +385,16 @@ function Sidebar({
             title={!isSidebarOpen ? "Delete all conversations" : undefined}
             aria-label="Delete all conversations"
             className={`
-              mb-2 flex w-full items-center rounded-xl
-              px-3 py-2.5 text-xs font-medium
-              text-zinc-500 transition
-              hover:bg-red-50 hover:text-red-600
-              ${isSidebarOpen ? "gap-3" : "justify-center"}
-            `}
+             mb-2 flex w-full items-center rounded-xl
+             py-2.5 text-xs font-medium cursor-pointer
+            text-zinc-500 transition
+            hover:bg-red-50 hover:text-red-600
+             ${isSidebarOpen ? "gap-3 px-3" : "justify-center px-0 py-3"}
+`}
           >
-            <Trash2 size={17} />
+            <Trash2 className="shrink-0" size={isSidebarOpen ? 17 : 20} />
 
-            {isSidebarOpen && (
-              <span>Delete all conversations</span>
-            )}
+            {isSidebarOpen && <span>Delete all conversations</span>}
           </button>
         )}
 
@@ -402,14 +404,16 @@ function Sidebar({
           title="Guest profile"
           className={`
             flex w-full items-center rounded-xl p-2
-            transition hover:bg-zinc-100
+            transition hover:bg-zinc-100 cursor-pointer
             ${isSidebarOpen ? "gap-3" : "justify-center"}
           `}
         >
-          <div className="
+          <div
+            className="
             flex size-9 shrink-0 items-center justify-center
             rounded-full bg-amber-100 text-amber-700
-          ">
+          "
+          >
             <UserRound size={18} />
           </div>
 
@@ -420,9 +424,7 @@ function Sidebar({
                   Guest User
                 </p>
 
-                <p className="text-[11px] text-zinc-400">
-                  Local workspace
-                </p>
+                <p className="text-[11px] text-zinc-400">Local workspace</p>
               </div>
 
               <ChevronDown size={16} className="text-zinc-400" />
@@ -430,6 +432,14 @@ function Sidebar({
           )}
         </button>
       </div>
+      <RenameModal
+        isOpen={Boolean(renamingChat)}
+        chat={renamingChat}
+        value={renameValue}
+        onChange={setRenameValue}
+        onClose={handleCloseRename}
+        onSave={handleSaveRename}
+      />
     </div>
   );
 }

@@ -1,21 +1,26 @@
+
 import { useState, useEffect } from "react";
 
 const useConversation = () => {
-  const [isHydrated, setIsHydrated] = useState(true);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
 
-  const activeChat = chats.find((chat) => chat.id === activeChatId) || null;
+  const activeChat =
+    chats.find((chat) => chat.id === activeChatId) || null;
 
-  // Load chat from local storage
-
+  // Load chats from localStorage
   useEffect(() => {
     const savedChats = localStorage.getItem("novachat-chats");
     const savedActiveChatId = localStorage.getItem("novachat-active-chat");
 
     if (savedChats) {
       try {
-        setChats(JSON.parse(savedChats));
+        const parsedChats = JSON.parse(savedChats);
+
+        if (Array.isArray(parsedChats)) {
+          setChats(parsedChats);
+        }
       } catch (error) {
         console.error("Failed to load chats:", error);
       }
@@ -28,14 +33,14 @@ const useConversation = () => {
     setIsHydrated(true);
   }, []);
 
-  // Save Chats
+  // Save chats
   useEffect(() => {
-    if (!isHydrated) {
-      localStorage.setItem("novachat-chats", JSON.stringify(chats));
-    }
+    if (!isHydrated) return;
+
+    localStorage.setItem("novachat-chats", JSON.stringify(chats));
   }, [chats, isHydrated]);
 
-  // Save Active Chats
+  // Save active chat
   useEffect(() => {
     if (!isHydrated) return;
 
@@ -46,14 +51,14 @@ const useConversation = () => {
     }
   }, [activeChatId, isHydrated]);
 
-  // Create Chat
+  // Create chat
   const createChat = () => {
     const newChat = {
       id: crypto.randomUUID(),
       title: "New Chat",
       messages: [],
-      createAt: Date.now(),
-      updateAt: Date.now(),
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
     };
 
     setChats((prev) => [newChat, ...prev]);
@@ -62,13 +67,13 @@ const useConversation = () => {
     return newChat;
   };
 
-  // Delete All Chat
+  // Delete all chats
   const deleteAllChats = () => {
     setChats([]);
     setActiveChatId(null);
   };
 
-  // Delete Single Chat
+  // Delete single chat
   const deleteSingleChat = (chatId) => {
     setChats((prev) => prev.filter((chat) => chat.id !== chatId));
 
@@ -77,30 +82,30 @@ const useConversation = () => {
     }
   };
 
-  // Select Chat
+  // Select chat
   const selectChat = (chatId) => {
     if (chatId) {
       setActiveChatId(chatId);
     }
   };
 
-  // Rename Chat
+  // Rename chat
   const renameChat = (chatId, newTitle) => {
     const trimmedTitle = newTitle.trim();
 
     if (!trimmedTitle) return;
 
-    setChats((prev) => {
-      prev.map((chat) => {
+    setChats((prev) =>
+      prev.map((chat) =>
         chat.id === chatId
           ? {
               ...chat,
               title: trimmedTitle,
-              updateAt: Date.now(),
+              updatedAt: Date.now(),
             }
-          : chat;
-      });
-    });
+          : chat
+      )
+    );
   };
 
   return {
@@ -115,4 +120,5 @@ const useConversation = () => {
     renameChat,
   };
 };
+
 export default useConversation;
