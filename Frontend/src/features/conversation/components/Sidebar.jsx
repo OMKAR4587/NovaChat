@@ -98,7 +98,7 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
   return (
     <div className="relative flex h-full w-full flex-col bg-white p-3">
       {/* BRAND / HEADER */}
-      <div className={`relative flex items-center px-2 py-3 ${isSidebarOpen ? "gap-3" : "justify-center"}`}>
+      <div className={`relative flex items-center  ${isSidebarOpen ? "gap-3" : "justify-center"}`}>
         <button type="button" onClick={onToggleSidebar} onMouseEnter={() => isSidebarOpen ? setIsHovered(false) : setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-zinc-900 text-white transition-transform duration-200 hover:scale-105 active:scale-95" aria-label={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"} title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}>
           {icon}
         </button>
@@ -111,7 +111,7 @@ function Sidebar({ isSidebarOpen, onToggleSidebar, onNewChat, onDeleteChat, onRe
         )}
 
         {isSidebarOpen && (
-          <button type="button" onClick={onToggleSidebar} className="ml-auto hidden size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-500 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 md:flex" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <button type="button" onClick={onToggleSidebar} className="ml-auto  size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-500 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 md:flex" aria-label="Collapse sidebar" title="Collapse sidebar">
             <PanelLeft size={19} />
           </button>
         )}
