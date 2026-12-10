@@ -9,7 +9,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 const ai = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
@@ -72,7 +72,7 @@ async function askgroq(messages) {
     {
       method: "POST",
       headers: {
-        "Content-Type": "aplication/json",
+        "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       },
       body: JSON.stringify({
@@ -89,7 +89,7 @@ async function askgroq(messages) {
     throw new Error(data?.error?.message || "groq api request failed");
   }
 
-  return data?.choices?.[0].message?.content;
+  return data?.choices?.[0]?.message?.content;
 }
 
 app.get("/", (req, res) => {
@@ -107,10 +107,23 @@ app.post("/api/chat", async (req, res) => {
     });
   }
 
-  const validMessages = messages.filter((message) => 
-    typeof message?.content === "string" &&
-      message.content.trim() &&
-      ["user", "assistant"].includes(message.role));
+  if (messages.length > 50) {
+    return res.status(400).json({ error: "Maximum 50 messages allowed" });
+  }
+
+  const validMessages = messages.filter(
+    (message) =>
+      typeof message?.content === "string" &&
+      message.content.trim().length > 0 &&
+      message.content.length <= 10000 &&
+      ["user", "assistant"].includes(message.role),
+  );
+
+  if (validMessages.length !== messages.length) {
+    return res
+      .status(400)
+      .json({ error: "Invalid message format or message length" });
+  }
 
   if (validMessages.length === 0) {
     return res.status(400).json({
