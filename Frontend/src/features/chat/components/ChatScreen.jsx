@@ -116,11 +116,7 @@ function ChatScreen({ activeChat, setChats, onCreateChat, onToggleSidebar }) {
             onSuggestion={handleSuggestion}
           />
         ) : (
-          <ChatMessages
-            messages={messages}
-            isLoading={isLoading}
-            bottomRef={bottomRef}
-          />
+          <ChatMessages messages={messages} bottomRef={bottomRef} />
         )}
       </div>
 
@@ -161,7 +157,6 @@ function ChatScreen({ activeChat, setChats, onCreateChat, onToggleSidebar }) {
 /* --------------------------------
    Welcome Screen
 -------------------------------- */
-
 
 function WelcomeScreen({ suggestions, onSuggestion }) {
   return (
@@ -214,32 +209,16 @@ function WelcomeScreen({ suggestions, onSuggestion }) {
   );
 }
 
-
 /* --------------------------------
    Chat Messages
 -------------------------------- */
 
-function ChatMessages({ messages, isLoading, bottomRef }) {
+function ChatMessages({ messages, bottomRef }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pb-10 pt-6 sm:px-8">
       {messages.map((message) => (
         <MessageBubble key={message.id} message={message} />
       ))}
-
-      {isLoading && (
-        <div className="flex gap-3 py-5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
-            <Bot size={20} />
-          </div>
-
-          <div className="flex items-center gap-1 pt-2">
-            <span className="size-1.5 animate-bounce rounded-full bg-zinc-400" />
-            <span className="size-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:150ms]" />
-            <span className="size-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:300ms]" />
-          </div>
-        </div>
-      )}
-
       <div ref={bottomRef} />
     </div>
   );

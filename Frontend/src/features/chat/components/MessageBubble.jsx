@@ -1,3 +1,4 @@
+
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Bot } from "lucide-react";
@@ -30,140 +31,147 @@ function MessageBubble({ message }) {
           </p>
 
           <div className="text-[15px] leading-7 text-zinc-700">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                h1: ({ children }) => (
-                  <h1 className="mb-4 mt-2 text-2xl font-semibold tracking-tight text-zinc-900">
-                    {children}
-                  </h1>
-                ),
+            {message.content ? (
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  h1: ({ children }) => (
+                    <h1 className="mb-4 mt-2 text-2xl font-semibold tracking-tight text-zinc-900">
+                      {children}
+                    </h1>
+                  ),
 
-                h2: ({ children }) => (
-                  <h2 className="mb-3 mt-7 text-xl font-semibold tracking-tight text-zinc-900">
-                    {children}
-                  </h2>
-                ),
+                  h2: ({ children }) => (
+                    <h2 className="mb-3 mt-7 text-xl font-semibold tracking-tight text-zinc-900">
+                      {children}
+                    </h2>
+                  ),
 
-                h3: ({ children }) => (
-                  <h3 className="mb-2 mt-6 text-base font-semibold text-zinc-900">
-                    {children}
-                  </h3>
-                ),
+                  h3: ({ children }) => (
+                    <h3 className="mb-2 mt-6 text-base font-semibold text-zinc-900">
+                      {children}
+                    </h3>
+                  ),
 
-                p: ({ children }) => (
-                  <p className="mb-4 last:mb-0">
-                    {children}
-                  </p>
-                ),
+                  p: ({ children }) => (
+                    <p className="mb-4 last:mb-0">
+                      {children}
+                    </p>
+                  ),
 
-                ul: ({ children }) => (
-                  <ul className="mb-4 list-disc space-y-1.5 pl-5">
-                    {children}
-                  </ul>
-                ),
+                  ul: ({ children }) => (
+                    <ul className="mb-4 list-disc space-y-1.5 pl-5">
+                      {children}
+                    </ul>
+                  ),
 
-                ol: ({ children }) => (
-                  <ol className="mb-4 list-decimal space-y-1.5 pl-5">
-                    {children}
-                  </ol>
-                ),
+                  ol: ({ children }) => (
+                    <ol className="mb-4 list-decimal space-y-1.5 pl-5">
+                      {children}
+                    </ol>
+                  ),
 
-                li: ({ children }) => (
-                  <li className="pl-1">
-                    {children}
-                  </li>
-                ),
+                  li: ({ children }) => (
+                    <li className="pl-1">
+                      {children}
+                    </li>
+                  ),
 
-                strong: ({ children }) => (
-                  <strong className="font-semibold text-zinc-900">
-                    {children}
-                  </strong>
-                ),
+                  strong: ({ children }) => (
+                    <strong className="font-semibold text-zinc-900">
+                      {children}
+                    </strong>
+                  ),
 
-                blockquote: ({ children }) => (
-                  <blockquote className="my-4 border-l-2 border-zinc-300 pl-4 italic text-zinc-600">
-                    {children}
-                  </blockquote>
-                ),
+                  blockquote: ({ children }) => (
+                    <blockquote className="my-4 border-l-2 border-zinc-300 pl-4 italic text-zinc-600">
+                      {children}
+                    </blockquote>
+                  ),
 
-                a: ({ href, children }) => (
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-medium text-zinc-900 underline underline-offset-4"
-                  >
-                    {children}
-                  </a>
-                ),
+                  a: ({ href, children }) => (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-zinc-900 underline underline-offset-4"
+                    >
+                      {children}
+                    </a>
+                  ),
 
-                code: ({ className, children, ...props }) => {
-                  const isCodeBlock =
-                    className?.includes("language-");
+                  code: ({ className, children, ...props }) => {
+                    const isCodeBlock = className?.includes("language-");
 
-                  if (isCodeBlock) {
+                    if (isCodeBlock) {
+                      return (
+                        <code
+                          className={`block min-w-max p-4 font-mono text-[13px] leading-6 text-zinc-100 ${className}`}
+                          {...props}
+                        >
+                          {children}
+                        </code>
+                      );
+                    }
+
                     return (
                       <code
-                        className={`block min-w-max p-4 font-mono text-[13px] leading-6 text-zinc-100 ${className}`}
+                        className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[13px] text-zinc-800"
                         {...props}
                       >
                         {children}
                       </code>
                     );
-                  }
+                  },
 
-                  return (
-                    <code
-                      className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[13px] text-zinc-800"
-                      {...props}
-                    >
+                  pre: ({ children }) => (
+                    <pre className="my-5 max-w-full overflow-x-auto rounded-xl bg-zinc-900">
                       {children}
-                    </code>
-                  );
-                },
+                    </pre>
+                  ),
 
-                pre: ({ children }) => (
-                  <pre className="my-5 max-w-full overflow-x-auto rounded-xl bg-zinc-900">
-                    {children}
-                  </pre>
-                ),
+                  table: ({ children }) => (
+                    <div className="my-5 max-w-full overflow-x-auto rounded-xl border border-zinc-200">
+                      <table className="w-full border-collapse text-left text-sm">
+                        {children}
+                      </table>
+                    </div>
+                  ),
 
-                table: ({ children }) => (
-                  <div className="my-5 max-w-full overflow-x-auto rounded-xl border border-zinc-200">
-                    <table className="w-full border-collapse text-left text-sm">
+                  thead: ({ children }) => (
+                    <thead className="bg-zinc-50 text-zinc-900">
                       {children}
-                    </table>
-                  </div>
-                ),
+                    </thead>
+                  ),
 
-                thead: ({ children }) => (
-                  <thead className="bg-zinc-50 text-zinc-900">
-                    {children}
-                  </thead>
-                ),
+                  tr: ({ children }) => (
+                    <tr className="border-b border-zinc-200 last:border-0">
+                      {children}
+                    </tr>
+                  ),
 
-                tr: ({ children }) => (
-                  <tr className="border-b border-zinc-200 last:border-0">
-                    {children}
-                  </tr>
-                ),
+                  th: ({ children }) => (
+                    <th className="px-4 py-3 font-semibold">
+                      {children}
+                    </th>
+                  ),
 
-                th: ({ children }) => (
-                  <th className="px-4 py-3 font-semibold">
-                    {children}
-                  </th>
-                ),
-
-                td: ({ children }) => (
-                  <td className="px-4 py-3 text-zinc-600">
-                    {children}
-                  </td>
-                ),
-              }}
-            >
-              {message.content}
-            </ReactMarkdown>
+                  td: ({ children }) => (
+                    <td className="px-4 py-3 text-zinc-600">
+                      {children}
+                    </td>
+                  ),
+                }}
+              >
+                {message.content}
+              </ReactMarkdown>
+            ) : (
+              <div className="flex items-center gap-1.5 py-2">
+                <span className="size-2 animate-bounce rounded-full bg-zinc-500 [animation-delay:-0.3s]" />
+                <span className="size-2 animate-bounce rounded-full bg-zinc-500 [animation-delay:-0.15s]" />
+                <span className="size-2 animate-bounce rounded-full bg-zinc-500" />
+              </div>
+            )}
           </div>
         </div>
       </div>
