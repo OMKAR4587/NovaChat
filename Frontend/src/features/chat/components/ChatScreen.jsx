@@ -227,7 +227,7 @@ function WelcomeScreen({ suggestions, onSuggestion }) {
 function ChatMessages({ messages, bottomRef, onRegenerate }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pb-10 pt-6 sm:px-8">
-      {messages.map((message) => (
+      {messages.map((message, index) => (
         <MessageBubble
           key={message.id}
           message={message}

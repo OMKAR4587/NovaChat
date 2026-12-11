@@ -1,11 +1,11 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Bot, Copy, PartyPopper } from "lucide-react";
+import { Bot, Copy, PartyPopper, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 
-function MessageBubble({ message }) {
+function MessageBubble({ message, onRegenerate, isLastAssistant }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -177,21 +177,27 @@ function MessageBubble({ message }) {
               </div>
             )}
           </div>
-          <div className="mb-3 flex items-center justify-between">
-            {/* <p className="text-sm font-semibold text-zinc-900">NovaChat</p> */}
-
+          <div className="mb-3 flex items-center gap-1">
             {message.content && (
-              <button
-                onClick={handleCopy}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95"
-                title={copied ? "Copied!" : "Copy response"}
-              >
-                {copied ? (
-                  <PartyPopper size={16}/>
-                ) : (
-                  <Copy size={16} />
+              <>
+                <button
+                  onClick={handleCopy}
+                  className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95"
+                  title={copied ? "Copied!" : "Copy response"}
+                >
+                  {copied ? <PartyPopper size={16} /> : <Copy size={16} />}
+                </button>
+
+                {isLastAssistant && (
+                  <button
+                    onClick={onRegenerate}
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95"
+                    title="Regenerate response"
+                  >
+                    <RotateCcw size={16} />
+                  </button>
                 )}
-              </button>
+              </>
             )}
           </div>
         </div>
