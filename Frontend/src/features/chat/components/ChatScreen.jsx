@@ -14,12 +14,19 @@ import MessageBubble from "./MessageBubble";
 import useChat from "../../../hooks/useChat";
 
 function ChatScreen({ activeChat, setChats, onCreateChat, onToggleSidebar }) {
-  const { input, setInput, isLoading, error, retryMessage, sendMessage } =
-    useChat({
-      activeChat,
-      setChats,
-      onCreateChat,
-    });
+  const {
+    input,
+    setInput,
+    isLoading,
+    error,
+    retryMessage,
+    sendMessage,
+    regenerateResponse,
+  } = useChat({
+    activeChat,
+    setChats,
+    onCreateChat,
+  });
 
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
@@ -116,7 +123,11 @@ function ChatScreen({ activeChat, setChats, onCreateChat, onToggleSidebar }) {
             onSuggestion={handleSuggestion}
           />
         ) : (
-          <ChatMessages messages={messages} bottomRef={bottomRef} />
+          <ChatMessages
+            messages={messages}
+            onRegenerate={regenerateResponse}
+            bottomRef={bottomRef}
+          />
         )}
       </div>
 
@@ -213,11 +224,20 @@ function WelcomeScreen({ suggestions, onSuggestion }) {
    Chat Messages
 -------------------------------- */
 
-function ChatMessages({ messages, bottomRef }) {
+function ChatMessages({ messages, bottomRef, onRegenerate }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pb-10 pt-6 sm:px-8">
       {messages.map((message) => (
-        <MessageBubble key={message.id} message={message} />
+        <MessageBubble
+          key={message.id}
+          message={message}
+          onRegenerate={onRegenerate}
+          isLastAssistant={
+            message.role === "assistant" &&
+            index ===
+              messages.findLastIndex((item) => item.role === "assistant")
+          }
+        />
       ))}
       <div ref={bottomRef} />
     </div>

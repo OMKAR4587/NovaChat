@@ -1,9 +1,22 @@
-
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Bot } from "lucide-react";
+import { Bot, Copy, PartyPopper } from "lucide-react";
+import { useState } from "react";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 function MessageBubble({ message }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Copy failed", error);
+    }
+  };
   const isUser = message.role === "user";
 
   if (isUser) {
@@ -26,9 +39,7 @@ function MessageBubble({ message }) {
 
         {/* AI Message */}
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="mb-3 text-sm font-semibold text-zinc-900">
-            NovaChat
-          </p>
+          <p className="mb-3 text-sm font-semibold text-zinc-900">NovaChat</p>
 
           <div className="text-[15px] leading-7 text-zinc-700">
             {message.content ? (
@@ -54,9 +65,7 @@ function MessageBubble({ message }) {
                   ),
 
                   p: ({ children }) => (
-                    <p className="mb-4 last:mb-0">
-                      {children}
-                    </p>
+                    <p className="mb-4 last:mb-0">{children}</p>
                   ),
 
                   ul: ({ children }) => (
@@ -71,11 +80,7 @@ function MessageBubble({ message }) {
                     </ol>
                   ),
 
-                  li: ({ children }) => (
-                    <li className="pl-1">
-                      {children}
-                    </li>
-                  ),
+                  li: ({ children }) => <li className="pl-1">{children}</li>,
 
                   strong: ({ children }) => (
                     <strong className="font-semibold text-zinc-900">
@@ -101,20 +106,23 @@ function MessageBubble({ message }) {
                   ),
 
                   code: ({ className, children, ...props }) => {
-                    const isCodeBlock = className?.includes("language-");
+                    const match = /language-(\w+)/.exec(className || "");
 
-                    if (isCodeBlock) {
-                      return (
-                        <code
-                          className={`block min-w-max p-4 font-mono text-[13px] leading-6 text-zinc-100 ${className}`}
-                          {...props}
-                        >
-                          {children}
-                        </code>
-                      );
-                    }
-
-                    return (
+                    return match ? (
+                      <SyntaxHighlighter
+                        language={match[1]}
+                        style={oneDark}
+                        PreTag="div"
+                        customStyle={{
+                          margin: 0,
+                          padding: "16px",
+                          borderRadius: "12px",
+                          fontSize: "13px",
+                        }}
+                      >
+                        {String(children).replace(/\n$/, "")}
+                      </SyntaxHighlighter>
+                    ) : (
                       <code
                         className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[13px] text-zinc-800"
                         {...props}
@@ -151,15 +159,11 @@ function MessageBubble({ message }) {
                   ),
 
                   th: ({ children }) => (
-                    <th className="px-4 py-3 font-semibold">
-                      {children}
-                    </th>
+                    <th className="px-4 py-3 font-semibold">{children}</th>
                   ),
 
                   td: ({ children }) => (
-                    <td className="px-4 py-3 text-zinc-600">
-                      {children}
-                    </td>
+                    <td className="px-4 py-3 text-zinc-600">{children}</td>
                   ),
                 }}
               >
@@ -171,6 +175,23 @@ function MessageBubble({ message }) {
                 <span className="size-2 animate-bounce rounded-full bg-zinc-500 [animation-delay:-0.15s]" />
                 <span className="size-2 animate-bounce rounded-full bg-zinc-500" />
               </div>
+            )}
+          </div>
+          <div className="mb-3 flex items-center justify-between">
+            {/* <p className="text-sm font-semibold text-zinc-900">NovaChat</p> */}
+
+            {message.content && (
+              <button
+                onClick={handleCopy}
+                className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95"
+                title={copied ? "Copied!" : "Copy response"}
+              >
+                {copied ? (
+                  <PartyPopper size={16}/>
+                ) : (
+                  <Copy size={16} />
+                )}
+              </button>
             )}
           </div>
         </div>
