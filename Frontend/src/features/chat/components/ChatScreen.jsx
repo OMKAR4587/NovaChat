@@ -22,6 +22,8 @@ function ChatScreen({ activeChat, setChats, onCreateChat, onToggleSidebar }) {
     retryMessage,
     sendMessage,
     regenerateResponse,
+    handleEditMessage,
+    editingMessage
   } = useChat({
     activeChat,
     setChats,
@@ -127,6 +129,7 @@ function ChatScreen({ activeChat, setChats, onCreateChat, onToggleSidebar }) {
             messages={messages}
             onRegenerate={regenerateResponse}
             bottomRef={bottomRef}
+            onEdit={handleEditMessage}
           />
         )}
       </div>
@@ -224,7 +227,7 @@ function WelcomeScreen({ suggestions, onSuggestion }) {
    Chat Messages
 -------------------------------- */
 
-function ChatMessages({ messages, bottomRef, onRegenerate }) {
+function ChatMessages({ messages, bottomRef, onRegenerate, onEdit }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pb-10 pt-6 sm:px-8">
       {messages.map((message, index) => (
@@ -232,6 +235,7 @@ function ChatMessages({ messages, bottomRef, onRegenerate }) {
           key={message.id}
           message={message}
           onRegenerate={onRegenerate}
+          onEdit={onEdit}
           isLastAssistant={
             message.role === "assistant" &&
             index ===

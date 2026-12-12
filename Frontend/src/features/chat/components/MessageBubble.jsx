@@ -1,11 +1,11 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Bot, Copy, PartyPopper, RotateCcw } from "lucide-react";
+import { Bot, Copy, PartyPopper, RotateCcw, Pencil } from "lucide-react";
 import { useState } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 
-function MessageBubble({ message, onRegenerate, isLastAssistant }) {
+function MessageBubble({ message, onRegenerate, isLastAssistant, onEdit }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -21,14 +21,30 @@ function MessageBubble({ message, onRegenerate, isLastAssistant }) {
 
   if (isUser) {
     return (
-      <div className="flex w-full justify-end py-3">
+      <div className="group flex w-full flex-col items-end py-3">
         <div className="user-message max-w-[85%] rounded-2xl bg-zinc-900 px-4 py-3 text-[15px] leading-6 text-white shadow-sm sm:max-w-[70%]">
           {message.content}
+        </div>
+
+        <div className="opacity-0 m-2 group-hover:opacity-100 flex items-center gap-1">
+          <button
+            onClick={handleCopy}
+            className="flex size-6 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95"
+            title={copied ? "Copied!" : "Copy response"}
+          >
+            {copied ? <PartyPopper size={16} /> : <Copy size={16} />}
+          </button>
+          <button
+            onClick={()=>onEdit(message)}
+            className="flex size-6 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95"
+            title="Regenerate response"
+          >
+            <Pencil size={16} />
+          </button>
         </div>
       </div>
     );
   }
-
   return (
     <div className="w-full py-5">
       <div className="flex gap-4">

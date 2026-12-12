@@ -193,6 +193,7 @@ function useChat({ activeChat, setChats, onCreateChat }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [lastFailedRequest, setLastFailedRequest] = useState(null);
+  const [editingMessage, setEditingMessage] = useState(null);
 
   useEffect(() => {
     setError(null);
@@ -257,6 +258,13 @@ function useChat({ activeChat, setChats, onCreateChat }) {
     }
   };
 
+  const handleEditMessage = (message) => {
+    if (!message || typeof message.content !== "string") return;
+    setEditingMessage({ id: message.id });
+    setInput(message.content);
+    setError(null);
+  };
+
   const sendMessage = async () => {
     const trimmedMessage = input.trim();
 
@@ -270,39 +278,42 @@ function useChat({ activeChat, setChats, onCreateChat }) {
       currentChat = onCreateChat();
       if (!currentChat) return;
     }
-
-    const userMessage = {
-      id: crypto.randomUUID(),
-      role: "user",
-      content: trimmedMessage,
-    };
-
-    const updatedMessages = [...(currentChat.messages || []), userMessage];
-
-    setInput("");
-    updateChatMessages(currentChat.id, updatedMessages);
-    setIsLoading(true);
-
-    try {
-      await requestAIResponse(currentChat.id, updatedMessages);
-      setLastFailedRequest(null);
-
-      if (!currentChat.messages || currentChat.messages.length === 0) {
-        createChatTitle(currentChat.id, trimmedMessage);
-      }
-    } catch (error) {
-      console.error("Chat error:", error);
-
-      setLastFailedRequest({
-        chatId: currentChat.id,
-        messages: updatedMessages,
-      });
-
-      setError(
-        "The AI service is temporarily busy. Please try again in a moment.",
+    if (editingMessage) {
+      const editIndex = currentChat.messages.findIndex(
+        (message) => message.id === editingMessage.id,
       );
-    } finally {
-      setIsLoading(false);
+      if (editIndex === -1) {
+        setEditingMessage(null);
+        setInput("");
+        return;
+      }
+
+      const updatedMessages = [
+        ...currentChat.messages.slice(0, editIndex),
+        { ...currentChat.messages[editIndex], content: trimmedMessage },
+      ];
+
+      setInput("");
+      setEditingMessage(null);
+      updateChatMessages(currentChat.id, updatedMessages);
+      setIsLoading(true);
+
+      try {
+        await requestAIResponse(currentChat.id, updatedMessages);
+        setLastFailedRequest(null);
+      } catch (error) {
+        console.error("Edit message error:", error);
+        setLastFailedRequest({
+          chatId: currentChat.id,
+          messages: updatedMessages,
+        });
+        setError(
+          "The AI service is temporarily busy. Please try again in a moment.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+      return;
     }
   };
 
@@ -373,7 +384,9 @@ function useChat({ activeChat, setChats, onCreateChat }) {
     error,
     sendMessage,
     retryMessage,
-    regenerateResponse
+    regenerateResponse,
+    handleEditMessage,
+    editingMessage,
   };
 }
 
