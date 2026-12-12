@@ -315,6 +315,37 @@ function useChat({ activeChat, setChats, onCreateChat }) {
       }
       return;
     }
+    const userMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: trimmedMessage,
+    };
+
+    const updatedMessages = [...(currentChat.messages || []), userMessage];
+
+    setInput("");
+    updateChatMessages(currentChat.id, updatedMessages);
+    setIsLoading(true);
+
+    try {
+      await requestAIResponse(currentChat.id, updatedMessages);
+      setLastFailedRequest(null);
+
+      if (!currentChat.messages || currentChat.messages.length === 0) {
+        createChatTitle(currentChat.id, trimmedMessage);
+      }
+    } catch (error) {
+      console.error("Chat error:", error);
+      setLastFailedRequest({
+        chatId: currentChat.id,
+        messages: updatedMessages,
+      });
+      setError(
+        "The AI service is temporarily busy. Please try again in a moment.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const retryMessage = async () => {

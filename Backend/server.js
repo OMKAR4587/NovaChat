@@ -1,5 +1,5 @@
-
-import express, { json } from "express";
+import express from "express"
+import { rateLimit } from "express-rate-limit";
 import cors from "cors";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
@@ -9,8 +9,35 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+const allowedOrigin = ["http://localhost:5173", process.env.CLIENT_URL].filter(
+  Boolean,
+);
+
+app.set("trust proxy", 1);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigin.includes(origin))
+        return callback(null, true);
+      return callback(new Error("Not allowed by CORS"));
+    },
+    methods: ["GET", "POST"],
+    allowedHeaders: ["Content-Type"],
+  }),
+);
+
 app.use(express.json({ limit: "1mb" }));
+
+const chatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Too many requests, Please try again later" },
+});
+
+app.use("/api/chat", chatLimiter);
 
 const ai = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
@@ -169,7 +196,7 @@ app.get("/", (req, res) => {
 });
 
 app.post("/api/chat", async (req, res) => {
-  const { messages } = req.body;
+  const messages = req.body?.messages;
 
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: "messages are required" });
@@ -179,26 +206,32 @@ app.post("/api/chat", async (req, res) => {
     return res.status(400).json({ error: "Maximum 50 messages allowed" });
   }
 
-  const validMessages = messages.filter(
+  const isValid = messages.every(
     (message) =>
-      typeof message?.content === "string" &&
+      message &&
+      typeof message === "object" &&
+      !Array.isArray(message) &&
+      ["user", "assistant"].includes(message.role) &&
+      typeof message.content === "string" &&
       message.content.trim().length > 0 &&
-      message.content.length <= 10000 &&
-      ["user", "assistant"].includes(message.role),
+      message.content.length <= 10000,
   );
 
-  if (validMessages.length !== messages.length) {
-    return res.status(400).json({
-      error: "Invalid message format or message length",
-    });
+  if (!isValid) {
+    return res
+      .status(400)
+      .json({ error: "Invalid message format or message length" });
   }
 
-  if (validMessages.length === 0) {
-    return res.status(400).json({
-      error: "no valid messages found",
-    });
-  }
+  const validMessages = messages;
 
+  const abortController = new AbortController();
+
+  req.on("aborted", () => abortController.abort());
+
+  res.on("close", () => {
+    if (!res.writableEnded) abortController.abort();
+  });
   // SSE response headers
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache, no-transform");
