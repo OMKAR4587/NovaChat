@@ -1,6 +1,31 @@
 import { Sparkles, ArrowUpRight } from "lucide-react";
 import { supabase } from "../../service/supabase";
+import { useState } from "react";
 function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError("");
+    setIsLoading(true);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      setError(error.message);
+      setIsLoading(false);
+      return;
+    }
+
+    window.location.href = "/";
+  };
+
   return (
     <main className="max-h-screen bg-[#f7f7f8] p-3 sm:p-5">
       <div className="mx-auto flex min-h-[calc(100dvh-1.5rem)] max-w-5xl overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm sm:min-h-[calc(100dvh-2.5rem)]">
@@ -110,12 +135,16 @@ function Login() {
             <button
               type="button"
               onClick={async () => {
+                setError("");
+
                 const { data, error } = await supabase.auth.signInWithOAuth({
                   provider: "google",
                   options: {
                     redirectTo: window.location.origin,
                   },
                 });
+
+                if (error) setError(error.message);
 
                 console.log("OAuth data:", data);
                 console.log("OAuth error:", error);
@@ -138,7 +167,7 @@ function Login() {
             </div>
 
             {/* Form */}
-            <form className="space-y-4">
+            <form onSubmit={handleLogin} className="space-y-4">
               {/* Email */}
               <div>
                 <label
@@ -151,6 +180,8 @@ function Login() {
                 <input
                   id="email"
                   type="email"
+                  value={email}
+                  onChange={setEmail((e) => e.target.value)}
                   placeholder="you@example.com"
                   className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-100"
                 />
@@ -177,17 +208,21 @@ function Login() {
                 <input
                   id="password"
                   type="password"
+                  value={password}
+                  onChange={setPassword((e) => e.target.value)}
                   placeholder="Enter your password"
                   className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-100"
                 />
+                {error && <p className="text-sm text-red-500">{error}</p>}
               </div>
 
               {/* Sign In */}
               <button
                 type="submit"
+                disabled={isLoading}
                 className="mt-2 h-11 w-full rounded-xl bg-zinc-900 px-4 text-sm font-medium text-white transition hover:bg-zinc-800 active:scale-[0.98]"
               >
-                Sign In
+                {isLoading ? "Signing in..." : "Sign in"}
               </button>
             </form>
 
