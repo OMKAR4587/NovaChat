@@ -1,228 +1,273 @@
-import { Sparkles, ArrowUpRight } from "lucide-react";
+import { Bot, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { supabase } from "../../service/supabase";
 import { useState } from "react";
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+        return;
+      }
+
+      window.location.href = "/";
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
       setIsLoading(false);
-      return;
     }
+  };
 
-    window.location.href = "/";
+  const handleGoogleLogin = async () => {
+    setError("");
+    setIsGoogleLoading(true);
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
+      });
+
+      if (error) {
+        setError(error.message);
+        setIsGoogleLoading(false);
+      }
+    } catch {
+      setError("Unable to connect with Google. Please try again.");
+      setIsGoogleLoading(false);
+    }
   };
 
   return (
-    <main className="max-h-screen bg-[#f7f7f8] p-3 sm:p-5">
-      <div className="mx-auto flex min-h-[calc(100dvh-1.5rem)] max-w-5xl overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm sm:min-h-[calc(100dvh-2.5rem)]">
-        {/* Left — Hero */}
-        <section className="relative hidden w-1/2 overflow-hidden bg-zinc-950 px-8 py-5  text-white lg:flex lg:flex-col lg:justify-between ">
-          {/* Ambient Glow */}
-          <div className="absolute -left-24 -top-24 size-80 rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -bottom-32 -right-20 size-96 rounded-full bg-zinc-700/30 blur-3xl" />
-
-          {/* AI Pattern */}
-          <div className="absolute inset-0 opacity-30">
-            <div className="absolute left-[18%] top-[22%] size-2 rounded-full bg-white" />
-            <div className="absolute left-[72%] top-[18%] size-1.5 rounded-full bg-white" />
-            <div className="absolute left-[82%] top-[55%] size-2 rounded-full bg-white" />
-            <div className="absolute left-[28%] top-[70%] size-1.5 rounded-full bg-white" />
-
-            <div className="absolute left-[20%] top-[23%] h-px w-40 rotate-12 bg-white/30" />
-            <div className="absolute right-[18%] top-[20%] h-px w-32 -rotate-45 bg-white/20" />
-            <div className="absolute bottom-[27%] left-[30%] h-px w-44 -rotate-12 bg-white/20" />
-          </div>
+    <main className="min-h-dvh w-full overflow-x-hidden bg-[#f5f5f5] lg:h-dvh lg:overflow-hidden">
+      <div className="flex min-h-dvh w-full flex-col lg:h-full lg:min-h-0 lg:flex-row">
+        {/* Left — Welcome Panel */}
+        <section className="relative hidden w-[43%] flex-col justify-between overflow-hidden bg-white px-10 py-8 lg:flex xl:px-16">
+          {/* Background Decoration */}
+          <div className="pointer-events-none absolute -left-32 top-1/4 size-80 rounded-full bg-zinc-100 blur-3xl" />
+          <div className="pointer-events-none absolute bottom-0 left-0 h-40 w-full bg-gradient-to-t from-zinc-50 to-transparent" />
 
           {/* Brand */}
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-white text-zinc-950">
-              <Sparkles size={21} strokeWidth={1.8} />
+            <div className="flex size-11 items-center justify-center rounded-xl bg-zinc-950 text-white">
+              <Bot size={25} />
             </div>
 
-            <span className="text-lg font-semibold tracking-tight">
-              NovaChat
-            </span>
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight text-zinc-950">
+                NovaChat
+              </h2>
+              <p className="text-xs text-zinc-500">Your AI Assistant</p>
+            </div>
           </div>
 
-          {/* Hero Content */}
-          <div className="relative z-10 max-w-lg">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-300 backdrop-blur">
-              <Sparkles size={13} />
-              Your intelligent AI workspace
-            </div>
+          {/* Welcome Content */}
+          <div className="relative z-10 -mt-5 max-w-lg">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+              Welcome back!
+            </p>
 
-            <h2 className="text-4xl font-semibold leading-[1.08] tracking-tight xl:text-5xl">
-              Think.
+            <h1 className="text-4xl font-semibold leading-[1.16] tracking-tight text-zinc-950 xl:text-5xl">
+              Your ideas.
               <br />
-              Create.
+              Your conversations.
               <br />
-              Build with AI.
-            </h2>
+              <span className="text-zinc-400">One workspace.</span>
+            </h1>
 
-            <p className="mt-6 max-w-md text-sm leading-6 text-zinc-400 xl:text-base">
-              Turn ideas into conversations, code, content, and possibilities
+            <p className="mt-5 max-w-sm text-sm leading-6 text-zinc-500">
+              Enter your account details and continue exploring what's possible
               with NovaChat.
             </p>
 
-            {/* Visual */}
-            <div className="relative mt-10 h-28 max-w-md">
-              <div className="absolute left-0 top-8 flex size-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 backdrop-blur">
-                <Sparkles size={22} />
+            {/* Chat Identity */}
+            <div className="mt-7 flex items-center gap-3">
+              <div className="flex size-11 items-center justify-center rounded-xl bg-zinc-950 text-white">
+                <Bot size={24} />
               </div>
 
-              <div className="absolute left-20 top-1 flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-xs text-zinc-400 backdrop-blur">
-                ✦
-              </div>
-
-              <div className="absolute left-32 top-14 flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-xs text-zinc-500">
-                ✧
-              </div>
-
-              <div className="absolute left-48 top-7 h-px w-28 rotate-[18deg] bg-gradient-to-r from-white/30 to-transparent" />
-
-              <div className="absolute right-4 top-12 flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-zinc-300 backdrop-blur">
-                <ArrowUpRight size={19} />
+              <div className="space-y-2">
+                <div className="h-2 w-32 rounded-full bg-zinc-200" />
+                <div className="h-2 w-24 rounded-full bg-zinc-100" />
               </div>
             </div>
           </div>
 
           {/* Footer */}
-          <p className="relative z-10 text-xs text-zinc-500">
-            Built for ideas that go further.
+          <p className="relative z-10 text-xs text-zinc-400">
+            Built for ideas that go further. © {new Date().getFullYear()}{" "}
+            NovaChat
           </p>
         </section>
 
-        {/* Right — Login */}
-        <section className="flex w-full items-center justify-center px-5 py-5 sm:px-8  lg:w-1/2">
-          <div className="w-full max-w-sm">
-            {/* Mobile Branding */}
-            <div className="mb-8 text-center lg:hidden">
-              <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-zinc-900 text-white">
-                <Sparkles size={23} strokeWidth={1.8} />
+        {/* Right — Login Panel */}
+        <section className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#f5f5f5] px-6 py-8 lg:min-h-0 lg:h-full lg:w-[57%] lg:px-12 lg:py-5">
+          {/* Decorative AI Image */}
+          {/* Decorative AI Image Background */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute inset-0 bg-[#f5f5f5]" />
+
+            <div className="absolute bottom-0 right-4 h-[190px] w-[230px]">
+              <img
+                src="/Novachat-login.png"
+                alt=""
+                className="h-full w-full object-contain object-right-bottom opacity-[0.12] grayscale"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-l from-transparent via-[#f5f5f5]/20 to-[#f5f5f5]/70" />
+              <div className="absolute inset-0 bg-gradient-to-t from-transparent to-[#f5f5f5]/50" />
+            </div>
+          </div>
+
+          {/* Login Content */}
+          <div className="relative z-10 my-auto w-full max-w-97.5 py-2">
+            {/* Mobile Brand */}
+            <div className="mb-7 flex items-center gap-3 lg:hidden">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-zinc-950 text-white">
+                <Bot size={23} />
               </div>
 
-              <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-                NovaChat
-              </h1>
+              <div>
+                <h2 className="text-lg font-semibold text-zinc-950">
+                  NovaChat
+                </h2>
+                <p className="text-xs text-zinc-500">Your AI Assistant</p>
+              </div>
             </div>
 
             {/* Heading */}
-            <div className="mb-7 flex flex-col items-center text-center sm:items-baseline sm:text-left">
-              <h1 className="text-2xl font-semibold  tracking-tight text-zinc-900">
-                Welcome back
+            <div className="mb-6">
+              <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-zinc-950 text-white shadow-sm">
+                <Bot size={23} />
+              </div>
+
+              <h1 className="text-3xl font-semibold tracking-tight text-zinc-950">
+                Sign in
               </h1>
 
-              <p className="mt-2 text-sm leading-5 text-zinc-500">
-                Sign in to continue to your workspace.
+              <p className="mt-1.5 text-sm text-zinc-500">
+                Welcome to NovaChat. Continue to your workspace.
               </p>
             </div>
 
-            {/* Google */}
+            {/* Google Login */}
             <button
               type="button"
-              onClick={async () => {
-                setError("");
-
-                const { data, error } = await supabase.auth.signInWithOAuth({
-                  provider: "google",
-                  options: {
-                    redirectTo: window.location.origin,
-                  },
-                });
-
-                if (error) setError(error.message);
-
-                console.log("OAuth data:", data);
-                console.log("OAuth error:", error);
-              }}
-              className="flex h-11 w-full items-center cursor-pointer justify-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 active:scale-[0.98]"
+              onClick={handleGoogleLogin}
+              disabled={isGoogleLoading || isLoading}
+              className="flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-zinc-200 bg-white/90 text-sm font-medium text-zinc-800 backdrop-blur-sm transition hover:border-zinc-300 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span className="text-sm font-semibold">G</span>
-              Continue with Google
+              <span className="flex size-6 items-center justify-center rounded-full border border-zinc-200 text-sm font-semibold">
+                G
+              </span>
+              {isGoogleLoading ? "Connecting..." : "Continue with Google"}
             </button>
 
             {/* Divider */}
-            <div className="my-6 flex items-center gap-3">
+            <div className="my-5 flex items-center gap-3">
               <div className="h-px flex-1 bg-zinc-200" />
-
-              <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
                 or
               </span>
-
               <div className="h-px flex-1 bg-zinc-200" />
             </div>
 
-            {/* Form */}
+            {/* Login Form */}
             <form onSubmit={handleLogin} className="space-y-4">
-              {/* Email */}
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-1.5 block text-sm font-medium text-zinc-700"
+                  className="mb-1.5 block text-sm font-medium text-zinc-800"
                 >
-                  Email
+                  Email address
                 </label>
 
                 <input
                   id="email"
                   type="email"
                   value={email}
-                  onChange={setEmail((e) => e.target.value)}
-                  placeholder="you@example.com"
-                  className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-100"
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  autoComplete="email"
+                  required
+                  className="h-11 w-full rounded-full border border-zinc-200 bg-white/95 px-5 text-sm text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:ring-4 focus:ring-zinc-900/5"
                 />
               </div>
 
-              {/* Password */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <label
                     htmlFor="password"
-                    className="text-sm font-medium text-zinc-700"
+                    className="text-sm font-medium text-zinc-800"
                   >
                     Password
                   </label>
 
                   <button
                     type="button"
-                    className="text-xs font-medium text-zinc-500 transition hover:text-zinc-900"
+                    className="text-xs font-medium text-zinc-500 transition hover:text-zinc-950"
                   >
                     Forgot password?
                   </button>
                 </div>
 
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={setPassword((e) => e.target.value)}
-                  placeholder="Enter your password"
-                  className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-100"
-                />
-                {error && <p className="text-sm text-red-500">{error}</p>}
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    required
+                    className="h-11 w-full rounded-full border border-zinc-200 bg-white/95 px-5 pr-12 text-sm text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:ring-4 focus:ring-zinc-900/5"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-900"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
 
-              {/* Sign In */}
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm text-red-600"
+                >
+                  {error}
+                </p>
+              )}
+
               <button
                 type="submit"
-                disabled={isLoading}
-                className="mt-2 h-11 w-full rounded-xl bg-zinc-900 px-4 text-sm font-medium text-white transition hover:bg-zinc-800 active:scale-[0.98]"
+                disabled={isLoading || isGoogleLoading}
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 text-sm font-semibold text-white shadow-md shadow-zinc-950/10 transition hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isLoading ? "Signing in..." : "Sign in"}
+                {!isLoading && <ArrowUpRight size={16} />}
               </button>
             </form>
 
@@ -231,19 +276,33 @@ function Login() {
               Don't have an account?{" "}
               <button
                 type="button"
-                className="font-medium text-zinc-900 transition hover:underline"
+                className="font-semibold text-zinc-950 hover:underline"
               >
                 Sign up
               </button>
             </p>
 
-            {/* Terms */}
-            <p className="mt-8 text-center text-[11px] leading-5 text-zinc-400">
-              By continuing, you agree to NovaChat's Terms and Privacy Policy.
+            {/* Footer */}
+            <p className="mt-5 text-center text-[11px] leading-5 text-zinc-400">
+              By continuing, you agree to NovaChat's Terms of Service and
+              Privacy Policy.
             </p>
           </div>
         </section>
       </div>
+
+      {/* Curved Split Divider */}
+      <svg
+        className="pointer-events-none absolute left-[43%] top-0 z-20 hidden h-full w-[100px] -translate-x-px drop-shadow-[2px_0_5px_rgba(0,0,0,0.06)] lg:block"
+        viewBox="0 0 100 800"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 0 C65 100 22 175 68 270 C108 360 20 425 58 520 C94 620 32 700 82 800 L0 800 Z"
+          fill="white"
+        />
+      </svg>
     </main>
   );
 }

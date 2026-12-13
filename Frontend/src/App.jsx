@@ -1,13 +1,24 @@
-
 import { useState } from "react";
+import { Routes, Route } from "react-router-dom";
 import Sidebar from "./features/conversation/components/Sidebar";
 import ChatScreen from "./features/chat/components/ChatScreen";
 import Modal from "./components/ui/Modal";
 import AppLayout from "./app/AppLayout";
+import Login from "./features/auth/login";
 import { useConversationContext } from "./context/ConversationContext";
 
 function App() {
-  const { chats, setChats, activeChat, activeChatId, createChat, deleteAllChats, deleteSingleChat, selectChat, renameChat } = useConversationContext();
+  const {
+    chats,
+    setChats,
+    activeChat,
+    activeChatId,
+    createChat,
+    deleteAllChats,
+    deleteSingleChat,
+    selectChat,
+    renameChat,
+  } = useConversationContext();
 
   // UI states
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -46,43 +57,56 @@ function App() {
   const handleRenameChat = (chatId, newTitle) => renameChat(chatId, newTitle);
 
   return (
-    <>
-      <AppLayout
-        isSidebarOpen={isSidebarOpen}
-        sidebar={
-          <Sidebar
-            onDeleteChat={handleSetChatToDelete}
-            isDeleteAllChat={isDeleteAllChat}
-            setIsDeleteAllChat={setIsDeleteAllChat}
-            isSidebarOpen={isSidebarOpen}
-            onToggleSidebar={handleToggleSidebar}
-            onNewChat={handleNewChat}
-            chats={chats}
-            activeChatId={activeChatId}
-            onSelectChat={handleSelectChat}
-            onRenameChat={handleRenameChat}
-          />
-        }
-      >
-        <ChatScreen activeChat={activeChat} setChats={setChats} onCreateChat={handleNewChat} onToggleSidebar={handleToggleSidebar} />
-      </AppLayout>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/"
+        element={
+          <>
+            <AppLayout
+              isSidebarOpen={isSidebarOpen}
+              sidebar={
+                <Sidebar
+                  onDeleteChat={handleSetChatToDelete}
+                  isDeleteAllChat={isDeleteAllChat}
+                  setIsDeleteAllChat={setIsDeleteAllChat}
+                  isSidebarOpen={isSidebarOpen}
+                  onToggleSidebar={handleToggleSidebar}
+                  onNewChat={handleNewChat}
+                  chats={chats}
+                  activeChatId={activeChatId}
+                  onSelectChat={handleSelectChat}
+                  onRenameChat={handleRenameChat}
+                />
+              }
+            >
+              <ChatScreen
+                activeChat={activeChat}
+                setChats={setChats}
+                onCreateChat={handleNewChat}
+                onToggleSidebar={handleToggleSidebar}
+              />
+            </AppLayout>
 
-      {/* Delete confirmation modal */}
-      {(isDeleteAllChat || chatToDelete) && (
-        <Modal
-          chats={chats}
-          onDeleteAll={handleDeleteAll}
-          setIsDeleteAllChat={setIsDeleteAllChat}
-          isDeleteAllChat={isDeleteAllChat}
-          chatToDelete={chatToDelete}
-          onDeleteChat={() => {
-            handleDeleteChat(chatToDelete);
-            setChatToDelete(null);
-          }}
-          onCancelDelete={() => setChatToDelete(null)}
-        />
-      )}
-    </>
+            {/* Delete confirmation modal */}
+            {(isDeleteAllChat || chatToDelete) && (
+              <Modal
+                chats={chats}
+                onDeleteAll={handleDeleteAll}
+                setIsDeleteAllChat={setIsDeleteAllChat}
+                isDeleteAllChat={isDeleteAllChat}
+                chatToDelete={chatToDelete}
+                onDeleteChat={() => {
+                  handleDeleteChat(chatToDelete);
+                  setChatToDelete(null);
+                }}
+                onCancelDelete={() => setChatToDelete(null)}
+              />
+            )}
+          </>
+        }
+      />
+    </Routes>
   );
 }
 
