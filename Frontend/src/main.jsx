@@ -4,14 +4,16 @@ import "./index.css";
 import App from "./App.jsx";
 import { ConversationProvider } from "./context/ConversationContext.jsx";
 import { BrowserRouter } from "react-router-dom";
-// import Login from './features/auth/login.jsx'
+import { AuthProvider } from "./context/AuthContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <ConversationProvider>
-        <App />
-      </ConversationProvider>
+      <AuthProvider>
+        <ConversationProvider>
+          <App />
+        </ConversationProvider>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 );
