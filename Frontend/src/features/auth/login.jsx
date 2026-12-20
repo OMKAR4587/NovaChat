@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Bot, ArrowUpRight, Eye, EyeOff } from "lucide-react";
@@ -21,7 +20,10 @@ function Login() {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
       if (error) throw error;
       window.location.href = "/";
     } catch (err) {
@@ -38,12 +40,17 @@ function Login() {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin },
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: { prompt: "select_account" },
+        },
       });
 
       if (error) throw error;
     } catch (err) {
-      setError(err.message || "Unable to connect with Google. Please try again.");
+      setError(
+        err.message || "Unable to connect with Google. Please try again.",
+      );
       setIsGoogleLoading(false);
     }
   };
@@ -85,7 +92,9 @@ function Login() {
             <Bot size={25} />
           </div>
           <div>
-            <h2 className="text-xl font-semibold tracking-tight text-zinc-950">NovaChat</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-zinc-950">
+              NovaChat
+            </h2>
             <p className="text-xs text-zinc-500">Your AI Assistant</p>
           </div>
         </div>
@@ -102,7 +111,8 @@ function Login() {
             <span className="text-zinc-400">One workspace.</span>
           </h1>
           <p className="mt-5 max-w-sm text-sm leading-6 text-zinc-500">
-            Enter your account details and continue exploring what's possible with NovaChat.
+            Enter your account details and continue exploring what's possible
+            with NovaChat.
           </p>
           <div className="mt-8 flex items-center gap-3">
             <div className="h-2 w-32 rounded-full bg-zinc-200" />
@@ -116,7 +126,9 @@ function Login() {
       </section>
 
       {/* Login Panel */}
-<section className="relative flex h-full min-h-0 w-full items-center justify-center overflow-y-auto bg-[#f5f5f5] px-5 py-3 sm:px-8 lg:w-[57%] lg:px-12 lg:overflow-hidden">        {/* Background Decoration */}
+      <section className="relative flex h-full min-h-0 w-full items-center justify-center overflow-y-auto bg-[#f5f5f5] px-5 py-3 sm:px-8 lg:w-[57%] lg:px-12 lg:overflow-hidden">
+        {" "}
+        {/* Background Decoration */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute bottom-0 right-0 h-[190px] w-[230px] sm:right-4">
             <img
@@ -128,19 +140,21 @@ function Login() {
             <div className="absolute inset-0 bg-gradient-to-t from-transparent to-[#f5f5f5]/50" />
           </div>
         </div>
-
         {/* Form Content */}
-<div className="relative z-10 w-full max-w-[390px] py-2">          {/* Mobile Brand */}
+        <div className="relative z-10 w-full max-w-[390px] py-2">
+          {" "}
+          {/* Mobile Brand */}
           <div className="mb-9 flex items-center gap-3 lg:hidden">
             <div className="flex size-11 items-center justify-center rounded-xl bg-zinc-950 text-white">
               <Bot size={25} />
             </div>
             <div>
-              <h2 className="text-xl font-semibold tracking-tight text-zinc-950">NovaChat</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-zinc-950">
+                NovaChat
+              </h2>
               <p className="text-xs text-zinc-500">Your AI Assistant</p>
             </div>
           </div>
-
           {/* Heading */}
           <div className="mb-7">
             <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
@@ -150,7 +164,6 @@ function Login() {
               Welcome to NovaChat. Continue to your workspace.
             </p>
           </div>
-
           {/* Google Login */}
           <button
             type="button"
@@ -163,18 +176,21 @@ function Login() {
             </span>
             {isGoogleLoading ? "Connecting..." : "Continue with Google"}
           </button>
-
           {/* Divider */}
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-zinc-200" />
-            <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">or</span>
+            <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+              or
+            </span>
             <div className="h-px flex-1 bg-zinc-200" />
           </div>
-
           {/* Email Login Form */}
           <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium text-zinc-800">
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-medium text-zinc-800"
+              >
                 Email address
               </label>
               <input
@@ -191,7 +207,10 @@ function Login() {
 
             <div>
               <div className="mb-2 flex items-center justify-between gap-3">
-                <label htmlFor="password" className="text-sm font-medium text-zinc-800">
+                <label
+                  htmlFor="password"
+                  className="text-sm font-medium text-zinc-800"
+                >
                   Password
                 </label>
                 <button
@@ -227,13 +246,19 @@ function Login() {
             </div>
 
             {resetMessage && (
-              <p role="status" className="rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">
+              <p
+                role="status"
+                className="rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700"
+              >
                 {resetMessage}
               </p>
             )}
 
             {error && (
-              <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+              <p
+                role="alert"
+                className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600"
+              >
                 {error}
               </p>
             )}
@@ -247,17 +272,19 @@ function Login() {
               {!isLoading && <ArrowUpRight size={17} />}
             </button>
           </form>
-
           {/* Signup Navigation */}
           <p className="mt-7 text-center text-sm text-zinc-500">
             Don't have an account?{" "}
-            <Link to="/signup" className="font-semibold text-zinc-950 hover:underline">
+            <Link
+              to="/signup"
+              className="font-semibold text-zinc-950 hover:underline"
+            >
               Sign up
             </Link>
           </p>
-
           <p className="mt-6 text-center text-[11px] leading-5 text-zinc-400">
-            By continuing, you agree to NovaChat's Terms of Service and Privacy Policy.
+            By continuing, you agree to NovaChat's Terms of Service and Privacy
+            Policy.
           </p>
         </div>
       </section>

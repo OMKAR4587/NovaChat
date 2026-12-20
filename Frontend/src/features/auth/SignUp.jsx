@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Bot, ArrowUpRight, Eye, EyeOff } from "lucide-react";
@@ -36,7 +35,9 @@ function Signup() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin },
+        options: {
+          emailRedirectTo: window.location.origin,
+        },
       });
 
       if (error) throw error;
@@ -44,7 +45,9 @@ function Signup() {
       if (data.session) {
         window.location.href = "/";
       } else {
-        setSuccess("Account created! Please check your email to verify your account.");
+        setSuccess(
+          "Account created! Please check your email to verify your account.",
+        );
       }
     } catch (err) {
       setError(err.message || "Unable to create account. Please try again.");
@@ -60,12 +63,17 @@ function Signup() {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin },
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: { prompt: "select_account" },
+        },
       });
 
       if (error) throw error;
     } catch (err) {
-      setError(err.message || "Unable to connect with Google. Please try again.");
+      setError(
+        err.message || "Unable to connect with Google. Please try again.",
+      );
       setIsGoogleLoading(false);
     }
   };
@@ -82,7 +90,9 @@ function Signup() {
             <Bot size={25} />
           </div>
           <div>
-            <h2 className="text-xl font-semibold tracking-tight text-zinc-950">NovaChat</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-zinc-950">
+              NovaChat
+            </h2>
             <p className="text-xs text-zinc-500">Your AI Assistant</p>
           </div>
         </div>
@@ -99,7 +109,8 @@ function Signup() {
             <span className="text-zinc-400">Start with NovaChat.</span>
           </h1>
           <p className="mt-5 max-w-sm text-sm leading-6 text-zinc-500">
-            Create your account and discover a smarter way to explore ideas and conversations.
+            Create your account and discover a smarter way to explore ideas and
+            conversations.
           </p>
           <div className="mt-8 flex items-center gap-3">
             <div className="h-2 w-32 rounded-full bg-zinc-200" />
@@ -166,14 +177,19 @@ function Signup() {
           {/* Divider */}
           <div className="my-3 flex items-center gap-3">
             <div className="h-px flex-1 bg-zinc-200" />
-            <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">or</span>
+            <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+              or
+            </span>
             <div className="h-px flex-1 bg-zinc-200" />
           </div>
 
           {/* Signup Form */}
           <form onSubmit={handleSignup} className="space-y-3">
             <div>
-              <label htmlFor="signup-email" className="mb-1.5 block text-sm font-medium text-zinc-800">
+              <label
+                htmlFor="signup-email"
+                className="mb-1.5 block text-sm font-medium text-zinc-800"
+              >
                 Email address
               </label>
               <input
@@ -189,7 +205,10 @@ function Signup() {
             </div>
 
             <div>
-              <label htmlFor="signup-password" className="mb-1.5 block text-sm font-medium text-zinc-800">
+              <label
+                htmlFor="signup-password"
+                className="mb-1.5 block text-sm font-medium text-zinc-800"
+              >
                 Password
               </label>
               <div className="relative">
@@ -215,7 +234,10 @@ function Signup() {
             </div>
 
             <div>
-              <label htmlFor="confirm-password" className="mb-1.5 block text-sm font-medium text-zinc-800">
+              <label
+                htmlFor="confirm-password"
+                className="mb-1.5 block text-sm font-medium text-zinc-800"
+              >
                 Confirm password
               </label>
               <div className="relative">
@@ -232,22 +254,34 @@ function Signup() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  aria-label={
+                    showConfirmPassword ? "Hide password" : "Show password"
+                  }
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-900"
                 >
-                  {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showConfirmPassword ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
                 </button>
               </div>
             </div>
 
             {error && (
-              <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-2 text-sm text-red-600">
+              <p
+                role="alert"
+                className="rounded-xl border border-red-100 bg-red-50 px-4 py-2 text-sm text-red-600"
+              >
                 {error}
               </p>
             )}
 
             {success && (
-              <p role="status" className="rounded-xl border border-green-100 bg-green-50 px-4 py-2 text-sm text-green-700">
+              <p
+                role="status"
+                className="rounded-xl border border-green-100 bg-green-50 px-4 py-2 text-sm text-green-700"
+              >
                 {success}
               </p>
             )}
@@ -265,7 +299,10 @@ function Signup() {
           {/* Login Navigation */}
           <p className="mt-4 text-center text-sm text-zinc-500">
             Already have an account?{" "}
-            <Link to="/login" className="font-semibold text-zinc-950 hover:underline">
+            <Link
+              to="/login"
+              className="font-semibold text-zinc-950 hover:underline"
+            >
               Log in
             </Link>
           </p>
