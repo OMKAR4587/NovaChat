@@ -6,6 +6,7 @@ import Modal from "./components/ui/Modal";
 import AppLayout from "./app/AppLayout";
 import Login from "./features/auth/login";
 import Signup from "./features/auth/SignUp";
+import UpdatePassword from './features/auth/UpdatePassword'
 import ProtectedRoute from "./features/auth/ProtectedRoute";
 import { useConversationContext } from "./context/ConversationContext";
 
@@ -62,6 +63,7 @@ function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/update/password" element={<UpdatePassword/>}/>
 
       <Route element={<ProtectedRoute />}>
         <Route
