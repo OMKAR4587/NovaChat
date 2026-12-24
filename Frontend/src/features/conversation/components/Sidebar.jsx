@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Bot,
   PanelLeft,
@@ -12,6 +13,9 @@ import {
   MessageSquare,
   X,
   Pin,
+  Eye,
+  EyeOff,
+  KeyRound,
   PinOff,
   LogOut,
   MessageSquareDot,
@@ -20,6 +24,7 @@ import RenameModal from "../../../components/ui/RenameModal";
 import { useConversationContext } from "../../../context/ConversationContext";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
+import { supabase } from "../../../service/supabase";
 
 function Sidebar({
   isSidebarOpen,
@@ -45,6 +50,62 @@ function Sidebar({
   const [showRecent, setShowRecent] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [activeSidePanel, setActiveSidePanel] = useState(null);
+
+  const [newPassword, setNewPassword] = useState("");
+  const [showSetPassword, setShowSetPassword] = useState(false);
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+
+  const isGoogleUser = user?.identities?.some(
+    (identity) => identity.provider === "google",
+  );
+  // password reset
+
+  const handleSetPassword = async (e) => {
+    e.preventDefault();
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    if (newPassword.length < 6) {
+      setPasswordError("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError("Passwords do not match.");
+      return;
+    }
+
+    try {
+      setIsUpdatingPassword(true);
+
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (error) throw error;
+
+      setPasswordSuccess("Password added successfully!");
+      setNewPassword("");
+      setConfirmNewPassword("");
+    } catch (error) {
+      setPasswordError(error.message || "Failed to update password.");
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
+  const closeSetPassword = () => {
+    setShowSetPassword(false);
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setPasswordError("");
+    setPasswordSuccess("");
+  };
 
   // Close dropdowns and side panel when clicking outside
   useEffect(() => {
@@ -135,7 +196,11 @@ function Sidebar({
   };
 
   // Sidebar logo hover icon
-  const icon = isHovered ? <PanelLeft size={18} /> : <img src="/logo.png" alt="NovaChat" className="size-24 object-contain" />;
+  const icon = isHovered ? (
+    <PanelLeft size={18} />
+  ) : (
+    <img src="/logo.png" alt="NovaChat" className="size-24 object-contain" />
+  );
 
   return (
     <div className="relative flex h-full w-full flex-col bg-white p-3">
@@ -686,6 +751,20 @@ function Sidebar({
 
               <div className="my-1 border-t border-zinc-100" />
 
+              {isGoogleUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    setShowSetPassword(true);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100"
+                >
+                  <KeyRound size={17} />
+                  <span>Set Password</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleLogout}
@@ -698,6 +777,113 @@ function Sidebar({
           )}
         </div>
       </div>
+
+      {showSetPassword &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-zinc-900">
+                    Set Password
+                  </h2>
+                  <p className="mt-1 text-sm text-zinc-500">
+                    Add a password to your Google account.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeSetPassword}
+                  className="cursor-pointer rounded-lg p-2 text-zinc-500 hover:bg-zinc-100"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form onSubmit={handleSetPassword} className="space-y-4">
+                {/* New Password */}
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-zinc-700">
+                    New Password
+                  </label>
+
+                  <div className="relative">
+                    <input
+                      type={showNewPassword ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Enter new password"
+                      minLength={6}
+                      required
+                      className="w-full rounded-xl border border-zinc-200 px-4 py-3 pr-12 text-sm outline-none focus:border-zinc-500"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-zinc-500 hover:text-zinc-900"
+                    >
+                      {showNewPassword ? (
+                        <EyeOff size={18} />
+                      ) : (
+                        <Eye size={18} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Confirm Password */}
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-zinc-700">
+                    Confirm Password
+                  </label>
+
+                  <div className="relative">
+                    <input
+                      type={showConfirmNewPassword ? "text" : "password"}
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      placeholder="Confirm new password"
+                      minLength={6}
+                      required
+                      className="w-full rounded-xl border border-zinc-200 px-4 py-3 pr-12 text-sm outline-none focus:border-zinc-500"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmNewPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-zinc-500 hover:text-zinc-900"
+                    >
+                      {showConfirmNewPassword ? (
+                        <EyeOff size={18} />
+                      ) : (
+                        <Eye size={18} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {passwordError && (
+                  <p className="text-sm text-red-600">{passwordError}</p>
+                )}
+
+                {passwordSuccess && (
+                  <p className="text-sm text-green-600">{passwordSuccess}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isUpdatingPassword || !!passwordSuccess}
+                  className="w-full cursor-pointer rounded-xl bg-zinc-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isUpdatingPassword ? "Updating..." : "Set Password"}
+                </button>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       <RenameModal
         isOpen={Boolean(renamingChat)}
