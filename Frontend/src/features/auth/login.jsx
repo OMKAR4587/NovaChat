@@ -171,9 +171,11 @@ function Login() {
             disabled={isGoogleLoading || isLoading}
             className="flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-zinc-200 bg-white/90 text-sm font-medium text-zinc-800 transition hover:border-zinc-300 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span className="flex size-6 items-center justify-center rounded-full border border-zinc-200 text-sm font-semibold">
-              G
-            </span>
+            <img
+              src="/google-logo.png"
+              alt="google-logo"
+              className="h-6 w-auto cursor-pointer object-contain"
+            />
             {isGoogleLoading ? "Connecting..." : "Continue with Google"}
           </button>
           {/* Divider */}

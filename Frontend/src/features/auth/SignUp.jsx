@@ -166,11 +166,13 @@ function Signup() {
             type="button"
             onClick={handleGoogleSignup}
             disabled={isGoogleLoading || isLoading}
-            className="flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-zinc-200 bg-white/90 text-sm font-medium text-zinc-800 transition hover:border-zinc-300 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white/90 text-sm font-medium text-zinc-800 transition hover:border-zinc-300 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span className="flex size-6 items-center justify-center rounded-full border border-zinc-200 text-sm font-semibold">
-              G
-            </span>
+            <img
+              src="/google-logo.png"
+              alt="google-logo"
+              className="h-6 w-auto cursor-pointer object-contain"
+            />
             {isGoogleLoading ? "Connecting..." : "Continue with Google"}
           </button>
 
@@ -226,9 +228,13 @@ function Signup() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-900"
+                  className="absolute  right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-900"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? (
+                    <EyeOff size={18} className="cursor-pointer" />
+                  ) : (
+                    <Eye size={18} className="cursor-pointer" />
+                  )}
                 </button>
               </div>
             </div>
@@ -260,9 +266,9 @@ function Signup() {
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-900"
                 >
                   {showConfirmPassword ? (
-                    <EyeOff size={18} />
+                    <EyeOff size={18} className="cursor-pointer" />
                   ) : (
-                    <Eye size={18} />
+                    <Eye size={18} className="cursor-pointer" />
                   )}
                 </button>
               </div>
