@@ -26,6 +26,14 @@ export function AuthProvider({ children }) {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       setisAuthLoading(false);
+
+      if (window.location.href.endsWith("/#")) {
+        window.history.replaceState(
+          window.history.state,
+          "",
+          window.location.pathname + window.location.search,
+        );
+      }
     });
 
     return () => subscription.unsubscribe();
