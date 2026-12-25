@@ -49,8 +49,8 @@ function MessageBubble({ message, onRegenerate, isLastAssistant, onEdit }) {
     <div className="w-full py-5">
       <div className="flex gap-4">
         {/* AI Avatar */}
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
-          <Bot size={24} />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg">
+          <img src="/logo.png" />
         </div>
 
         {/* AI Message */}

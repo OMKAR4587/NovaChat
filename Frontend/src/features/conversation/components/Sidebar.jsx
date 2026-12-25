@@ -215,7 +215,7 @@ function Sidebar({
             isSidebarOpen ? setIsHovered(false) : setIsHovered(true)
           }
           onMouseLeave={() => setIsHovered(false)}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-zinc-500 transition-transform duration-200 hover:scale-105 active:scale-95"
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-zinc-500 transition-transform duration-200 hover:scale-105 active:scale-95"
           aria-label={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
           title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
         >

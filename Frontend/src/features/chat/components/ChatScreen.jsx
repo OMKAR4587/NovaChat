@@ -176,8 +176,8 @@ function WelcomeScreen({ suggestions, onSuggestion }) {
   return (
     <div className="flex min-h-full w-full items-center justify-center bg-linear-to-b from-zinc-50 via-white to-zinc-100/70 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
-        <div className="mx-auto mb-4 flex size-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-zinc-700 to-black text-white shadow-lg shadow-zinc-900/20 sm:mb-5 sm:size-14">
-          <Bot size={26} strokeWidth={1.8} />
+        <div className="mx-auto mb-4 flex size-12 shrink-0 items-center justify-cente shadow-zinc-900/20 sm:mb-5 sm:size-16">
+          <img src="/logo.png"/>
         </div>
 
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 sm:text-xs">

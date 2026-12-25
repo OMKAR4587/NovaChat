@@ -86,8 +86,8 @@ function Signup() {
         <div className="pointer-events-none absolute bottom-0 left-0 h-40 w-full bg-gradient-to-t from-zinc-50 to-transparent" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-zinc-950 text-white">
-            <Bot size={25} />
+          <div className="flex size-13 items-center justify-center rounded-xl">
+            <img src="/logo.png" />
           </div>
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-zinc-950">
@@ -309,7 +309,7 @@ function Signup() {
               to="/login"
               className="font-semibold text-zinc-950 hover:underline"
             >
-              Log in
+              Sign in
             </Link>
           </p>
         </div>
