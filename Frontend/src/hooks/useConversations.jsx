@@ -1,58 +1,164 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { supabase } from "../service/supabase";
+import { useAuth } from "../context/AuthContext";
 
-const useConversation = () => {
+const useConversations = () => {
+  const { user, isAuthLoading } = useAuth();
+
   const [isHydrated, setIsHydrated] = useState(false);
+  const [isLoadSuccessful, setIsLoadSuccessful] = useState(false);
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
 
+  // Keep database writes in order
+  const saveQueue = useRef(Promise.resolve());
+
   const activeChat = chats.find((chat) => chat.id === activeChatId) || null;
 
-  // Load chats from localStorage
+  // Load conversations for the signed-in user
   useEffect(() => {
-    const savedChats = localStorage.getItem("novachat-chats");
-    const savedActiveChatId = localStorage.getItem("novachat-active-chat");
+    if (isAuthLoading) return;
 
-    if (savedChats) {
-      try {
-        const parsedChats = JSON.parse(savedChats);
-        if (Array.isArray(parsedChats)) setChats(parsedChats);
-      } catch (error) {
-        console.error("Failed to load chats:", error);
+    let isCancelled = false;
+
+    const loadChats = async () => {
+      setIsHydrated(false);
+      setIsLoadSuccessful(false);
+      setChats([]);
+      setActiveChatId(null);
+
+      if (!user) {
+        setIsHydrated(true);
+        return;
       }
-    }
 
-    if (savedActiveChatId) setActiveChatId(savedActiveChatId);
+      const { data, error } = await supabase
+        .from("conversations")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false });
 
-    setIsHydrated(true);
-  }, []);
+      if (isCancelled) return;
 
-  // Save chats
+      if (error) {
+        console.error("Failed to load conversations:", error);
+        setIsHydrated(true);
+        return;
+      }
+
+      const loadedChats = data.map((chat) => ({
+        id: chat.id,
+        title: chat.title,
+        messages: chat.messages,
+        isPinned: chat.is_pinned,
+        createdAt: chat.created_at,
+        updatedAt: chat.updated_at,
+      }));
+
+      setChats(loadedChats);
+
+      const savedActiveId = localStorage.getItem(
+        `novachat-active-chat-${user.id}`
+      );
+
+      if (loadedChats.some((chat) => chat.id === savedActiveId)) {
+        setActiveChatId(savedActiveId);
+      }
+
+      setIsLoadSuccessful(true);
+      setIsHydrated(true);
+    };
+
+    loadChats();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [user, isAuthLoading]);
+
+  // Save conversations to Supabase in order
   useEffect(() => {
-    if (!isHydrated) return;
-    localStorage.setItem("novachat-chats", JSON.stringify(chats));
-  }, [chats, isHydrated]);
+    if (!isHydrated || !isLoadSuccessful || isAuthLoading || !user) return;
 
-  // Save active chat
+    let isCancelled = false;
+
+    const userId = user.id;
+
+    const rows = chats.map((chat) => ({
+      id: chat.id,
+      user_id: userId,
+      title: chat.title,
+      messages: chat.messages,
+      is_pinned: chat.isPinned,
+      created_at: chat.createdAt,
+      updated_at: chat.updatedAt,
+    }));
+
+    saveQueue.current = saveQueue.current
+      .catch(() => {})
+      .then(async () => {
+        if (isCancelled) return;
+
+        if (rows.length > 0) {
+          const { error } = await supabase
+            .from("conversations")
+            .upsert(rows, { onConflict: "id" });
+
+          if (error) {
+            console.error("Failed to save conversations:", error);
+            return;
+          }
+        }
+
+        if (isCancelled) return;
+
+        let deleteQuery = supabase
+          .from("conversations")
+          .delete()
+          .eq("user_id", userId);
+
+        if (rows.length > 0) {
+          const chatIds = rows.map((chat) => chat.id);
+          deleteQuery = deleteQuery.not("id", "in", `(${chatIds.join(",")})`);
+        }
+
+        const { error } = await deleteQuery;
+
+        if (error) {
+          console.error("Failed to sync deleted conversations:", error);
+        }
+      });
+    
+    return () => {
+      isCancelled = true;
+    };
+  }, [chats, isHydrated, isLoadSuccessful, isAuthLoading, user]);
+
+  // Save active chat separately for each user
   useEffect(() => {
-    if (!isHydrated) return;
+    if (!isHydrated || isAuthLoading || !user) return;
+
+    const key = `novachat-active-chat-${user.id}`;
 
     if (activeChatId) {
-      localStorage.setItem("novachat-active-chat", activeChatId);
+      localStorage.setItem(key, activeChatId);
     } else {
-      localStorage.removeItem("novachat-active-chat");
+      localStorage.removeItem(key);
     }
-  }, [activeChatId, isHydrated]);
+  }, [activeChatId, isHydrated, isAuthLoading, user]);
 
   // Create chat
   const createChat = () => {
+    const now = Date.now();
+
     const newChat = {
       id: crypto.randomUUID(),
       title: "New Chat",
       messages: [],
       isPinned: false,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      createdAt: now,
+      updatedAt: now,
     };
 
     setChats((prev) => [newChat, ...prev]);
@@ -98,7 +204,7 @@ const useConversation = () => {
     setChats((prev) =>
       prev.map((chat) =>
         chat.id === chatId
-          ? { ...chat, isPinned: !chat.isPinned }
+          ? { ...chat, isPinned: !chat.isPinned, updatedAt: Date.now() }
           : chat
       )
     );
@@ -118,4 +224,4 @@ const useConversation = () => {
   };
 };
 
-export default useConversation;
+export default useConversations;
