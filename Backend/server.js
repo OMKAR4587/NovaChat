@@ -9,7 +9,7 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const allowedOrigin = ["http://localhost:5173", process.env.CLIENT_URL].filter(
+const allowedOrigin = ["https://novachat-ai-4wnw.onrender.com/", process.env.CLIENT_URL].filter(
   Boolean,
 );
 
